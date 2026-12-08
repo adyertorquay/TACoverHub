@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cover Lesson Hub</title>
+<meta name="claude:search" content="A Torquay Academy cover-teacher hub in the school's charcoal-and-gold house style: staff sign in and flip through a page-for-page copy of a student lesson booklet with every answer written onto the pages in red handwriting. A side panel gives a 100-minute lesson plan, notes and typed answers, and answers can be hidden for projecting. Also called a teacher answer key, virtual workbook or cover work pack.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: the school's own staff tools – calm, confident, house style of TA Screens
+   IDEA: the marked teacher's copy of the booklet laid on a charcoal desk, Torquay Academy crest above
+   PICTURE: the real booklet page with red-pen answers, beside a gold-edged teacher's card
+   COLOUR and TYPE: TA charcoal #111214 and gold #E0AA2E, slate buttons #2E3A4F, house-colour band; Arial bold titles, Open Sans text
+   LAYOUT: header bar with crest and controls, then page and card side by side; stacked on phones */
+:root{--bg:#111214;--panel:#1C1E22;--panel-2:#23262B;--line:#33373E;--ink:#F4F4F2;--muted:#A3A6AD;--slate:#2E3A4F;--gold:#E0AA2E;--gold-2:#F2CF7A;--glow:rgba(224,170,46,.13);--inv:1;--paper:var(--bg);
+ --display:Arial,Helvetica,"Liberation Sans",sans-serif;--body:"Open Sans","Segoe UI",system-ui,sans-serif;color-scheme:dark}
+@media (prefers-color-scheme:light){:root:not([data-theme=dark]){--bg:#fff;--panel:#F2F2F0;--panel-2:#E8E8E5;--line:#D6D6D2;--ink:#121316;--muted:#64666B;--gold-2:#8A6400;--glow:rgba(224,170,46,.07);--inv:0;--paper:#F6F6F4;color-scheme:light}}
+:root[data-theme=light]{--bg:#fff;--panel:#F2F2F0;--panel-2:#E8E8E5;--line:#D6D6D2;--ink:#121316;--muted:#64666B;--gold-2:#8A6400;--glow:rgba(224,170,46,.07);--inv:0;--paper:#F6F6F4;color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:radial-gradient(1400px 900px at 90% -10%,var(--glow),transparent 60%),var(--paper);color:var(--ink);font:16px/1.5 var(--body);overflow-x:clip}
+h1,h2{font-family:var(--display);font-weight:700;line-height:1.1;text-wrap:balance;margin:0;letter-spacing:-.02em}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.logo{filter:invert(var(--inv));display:block;width:auto}
+.houses{display:flex;height:8px}.houses i{flex:1}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:42px;min-width:42px;padding:8px 14px;border:1px solid var(--line);background:var(--panel);border-radius:8px;cursor:pointer;font-weight:700;font-size:.92rem;color:var(--ink)}
+.btn:hover{border-color:var(--gold)}
+.btn.primary{background:var(--slate);border-color:var(--slate);color:#fff}.btn.primary:hover{background:var(--gold);border-color:var(--gold);color:#111214}
+.btn.on{background:var(--gold);border-color:var(--gold);color:#111214}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#gate{min-height:100vh;display:grid;place-items:center;padding:24px 16px}
+.card{width:min(440px,100%);background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:36px 32px 0;box-shadow:0 30px 60px -40px rgba(0,0,0,.6);text-align:center;display:flex;flex-direction:column;gap:12px;overflow:hidden}
+.card .logo{height:92px;margin:0 auto 6px}
+.card h1{font-size:1.7rem}
+.tagline{font-family:var(--display);font-style:italic;color:var(--gold-2)}
+.card .tagline{margin-top:-6px}
+.card p{color:var(--muted);margin:0}
+.card label{display:block;text-align:left;font-weight:700;font-size:.85rem;color:var(--muted);margin:6px 0 -6px}
+.card input{width:100%;min-height:46px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:16px}
+.card .btn{width:100%;min-height:48px;margin-top:8px;font-size:1rem}
+.err{color:#E24B5B;font-size:.9rem;min-height:20px}
+.values{font-size:.72rem;font-weight:600;letter-spacing:.22em;text-transform:uppercase;color:var(--gold-2);margin:0 0 18px}
+.card .houses{margin:0 -32px}
+</style>
+<section id="gate">
+  <form class="card" id="loginForm">
+    <img class="logo" src="ta-logo.png" alt="Torquay Academy">
+    <h1>Cover Lesson Hub</h1>
+    <div class="tagline">everyone succeeds</div>
+    <p>Sign in to open the teacher’s copy of the lesson booklet, with every answer written in.</p>
+    <label for="nm">Your name</label>
+    <input id="nm" autocomplete="name" required>
+    <label for="code">Staff access code</label>
+    <input id="code" type="password" autocomplete="off" required>
+    <button class="btn primary go" type="submit">Open the booklet</button>
+    <div class="err" id="err"></div>
+    <div class="values">Hard Work · Integrity · Pride</div>
+    <div class="houses" aria-hidden="true"><i style="background:#3954A5"></i><i style="background:#88CDEA"></i><i style="background:#ED2226"></i><i style="background:#FDE900"></i><i style="background:#F78F1E"></i><i style="background:#139C4C"></i><i style="background:#54C3BD"></i><i style="background:#6F439A"></i></div>
+  </form>
+</section>
+
+<style>
+#app{display:none}
+.top{position:sticky;top:0;z-index:5;background:var(--panel);border-bottom:1px solid var(--line)}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;padding:10px max(3vw,12px);max-width:1280px;margin:0 auto}
+.brand{display:flex;align-items:center;gap:12px;margin-right:auto}
+.brand .logo{height:44px}
+.brand h1{font-size:1.35rem}
+.brand .tagline{font-size:.9rem}
+.bar select{min-height:42px;padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);max-width:330px;font-weight:600}
+.pg{font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--muted);font-weight:600}
+.pg input{width:58px;min-height:42px;text-align:center;border-radius:8px;border:1px solid var(--line);background:var(--bg);font-size:16px;font-weight:700}
+</style>
+<div id="app">
+<div class="top">
+  <div class="bar">
+    <div class="brand"><img class="logo" src="ta-logo.png" alt="Torquay Academy"><div><h1>Cover Lesson Hub</h1><div class="tagline">every second counts</div></div></div>
+    <select id="jump" aria-label="Go to lesson"></select>
+    <button class="btn" id="prev" type="button" aria-label="Previous page">‹</button>
+    <span class="pg"><input id="pnum" inputmode="numeric" aria-label="Page number"> / <span id="ptot"></span></span>
+    <button class="btn" id="next" type="button" aria-label="Next page">›</button>
+    <button class="btn primary" id="hide" type="button">Hide answers</button>
+    <button class="btn" id="out" type="button">Sign out</button>
+  </div>
+  <div class="houses" aria-hidden="true"><i style="background:#3954A5"></i><i style="background:#88CDEA"></i><i style="background:#ED2226"></i><i style="background:#FDE900"></i><i style="background:#F78F1E"></i><i style="background:#139C4C"></i><i style="background:#54C3BD"></i><i style="background:#6F439A"></i></div>
+</div>
+
+<style>
+.desk{display:grid;grid-template-columns:minmax(0,760px) minmax(0,340px);gap:28px;justify-content:center;padding:28px max(3vw,12px) 60px;align-items:start}
+.page{position:relative;background:#fff;border-radius:4px;box-shadow:0 2px 4px #0003,0 24px 50px -20px #000a;aspect-ratio:1125/1625;overflow:hidden}
+.page img{display:block;width:100%;height:100%;object-fit:contain}
+.page .tap{position:absolute;top:0;bottom:0;width:22%;border:0;background:none;cursor:pointer}
+.page .l{left:0}.page .r{right:0}
+.sheet{position:sticky;top:96px;max-height:calc(100vh - 120px);overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px 22px 26px;border-top:6px solid var(--gold)}
+.sheet h1{font-size:1.6rem;margin-bottom:2px}
+.sheet .sub{color:var(--muted);font-size:.9rem;margin-bottom:14px}
+.sheet h2{font-size:1rem;margin:18px 0 6px;padding-bottom:4px;border-bottom:1px solid var(--line)}
+.sheet .note{font-size:.93rem;color:var(--muted);margin:6px 0}
+.q{padding:8px 0}
+.q .qt{font-size:.85rem;font-weight:600;color:var(--muted)}
+.a{color:var(--gold-2);font-size:.95rem;margin-top:2px}
+.a p{margin:0 0 6px}.a p:last-child{margin:0}
+.a table{border-collapse:collapse;margin:6px 0;font-size:.8rem;color:var(--ink)}
+.a td,.a th{border:1px solid var(--line);padding:4px 7px;text-align:right}.a td:first-child,.a th:first-child{text-align:left}
+.scroll{overflow-x:auto}
+.flag{display:inline-block;font-size:.8rem;color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:1px 7px;margin-top:4px}
+.plan{margin:6px 0 4px;padding:14px;border-radius:10px;background:var(--panel-2);font-size:.88rem}
+.plan b{display:block;font-size:.72rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--gold-2);margin-bottom:6px}
+.plan div{display:grid;grid-template-columns:82px minmax(0,1fr);gap:8px;padding:4px 0;border-top:1px solid var(--line)}
+.plan div span:first-child{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.blank{color:var(--muted);font-size:.93rem}
+.hidden .sheet .typed{display:none}
+.typed{margin-top:16px;border-top:1px solid var(--line);padding-top:10px}.typed summary{cursor:pointer;font-weight:700;font-size:.93rem;min-height:32px}
+@media(max-width:900px){.desk{grid-template-columns:minmax(0,760px);gap:18px}.sheet{position:static;max-height:none}.brand .tagline{display:none}.bar select{max-width:none;flex:1 1 100%;order:5}}
+@media(max-width:520px){.brand{flex:1 1 100%}.brand h1{font-size:1.1rem}.brand .logo{height:36px}}
+</style>
+<div class="desk">
+  <div class="page" id="page"><img id="img" alt=""><button class="tap l" id="tapL" type="button" aria-label="Previous page"></button><button class="tap r" id="tapR" type="button" aria-label="Next page"></button></div>
+  <aside class="sheet" id="sheet" aria-live="polite"></aside>
+</div>
+</div>
+
+<script src="data.js"></script>
+<script>
+{
+const CODE='TACOVER',TOTAL=95;
+const PLAN=[['0–10','Do Now in silence, then go through the answers; students mark /5 and write an EBI.'],['10–15','Calculation practice – show the working on the board.'],['15–35','Teacher Exposition: read the information pages together, picking students to read.'],['35–60','Deliberate Practice: I do / we do / you do tasks, checking with the red answers.'],['60–75','Check for Understanding questions; go through the circled answers.'],['75–95','Exam practice in silence, then read the model answer; students improve theirs in a different colour.'],['95–100','Pack away. Leave a note on who was absent and where the class got to.']];
+const PLANC=[['0–10','Do Now in silence, then go through the answers.'],['10–20','Calculation practice – show the working on the board.'],['20–50','Read the information; re-read three points at a time and write them from memory on the retrieval page.'],['50–75','Case study questions.'],['75–95','Key-term questions and the exam question.'],['95–100','Pack away and leave a note for the class teacher.']];
+const $=s=>document.querySelector(s);
+let hid=false;
+const src=(n,h=hid)=>(h?'clean/c-':'ans/a-')+String(n).padStart(2,'0')+'.jpg';
+let p=1,user='';
+try{user=sessionStorage.getItem('chUser')||''}catch(e){}
+const starts=LESSONS.filter(l=>l.n);
+function lessonAt(n){let cur=null;for(const l of starts)if(l.page<=n)cur=l;return cur}
+function show(n){
+  p=Math.min(TOTAL,Math.max(1,n));
+  $('#img').src=src(p);$('#img').alt='Booklet page '+p;
+  $('#pnum').value=p;
+  const l=lessonAt(p);
+  const opt=LESSONS.slice().reverse().find(x=>x.page<=p);$('#jump').value=String(opt?opt.page:1);
+  const items=ANS[p]||[];
+  let h=`<h1>Page ${p}</h1><div class="sub">${l?(l.cover?'':'Lesson '+l.n+' · ')+l.t:'Front of booklet'}</div>`;
+  if(l&&l.page===p){h+=`<div class="plan"><b>Your 100-minute plan</b>${(l.cover?PLANC:PLAN).map(r=>`<div><span>${r[0]} min</span><span>${r[1]}</span></div>`).join('')}</div>`}
+  const notes=items.filter(s=>!s.qs.length),typed=items.filter(s=>s.qs.length);
+  for(const s of notes){h+=`<h2>${s.h}</h2><p class="note">${s.note}</p>`}
+  if(typed.length){h+=`<details class="typed"><summary>Typed answers for this page</summary>${typed.map(s=>`<h2>${s.h}</h2>${s.note?`<p class="note">${s.note}</p>`:''}${s.qs.map(q=>`<div class="q"><div class="qt">${q[0]}</div><div class="a">${q[1]}</div></div>`).join('')}`).join('')}</details>`}
+  else if(!notes.length)h+=`<p class="blank">Nothing to answer on this page.</p>`;
+  $('#sheet').innerHTML=h;$('#sheet').scrollTop=0;
+  if(location.hash!=='#page-'+p)history.replaceState(null,'','#page-'+p);
+  [p+1,p-1].forEach(k=>{if(k>=1&&k<=TOTAL){const i=new Image();i.src=src(k)}});
+}
+function start(){$('#gate').style.display='none';$('#app').style.display='block';$('#ptot').textContent=TOTAL;
+  $('#jump').innerHTML=LESSONS.map(l=>`<option value="${l.page}">${l.n?(l.cover?'':'Lesson '+l.n+': '):''}${l.t} (p.${l.page})</option>`).join('');
+  const m=location.hash.match(/^#page-(\d+)$/);show(m?+m[1]:1);}
+$('#loginForm').addEventListener('submit',e=>{e.preventDefault();if($('#code').value.trim().toUpperCase().replace(/\s/g,'')!==CODE){$('#err').textContent='That code isn’t right. Check with the cover manager.';return}user=$('#nm').value.trim()||'Staff';try{sessionStorage.setItem('chUser',user)}catch(e){}start()});
+$('#out').addEventListener('click',()=>{try{sessionStorage.removeItem('chUser')}catch(e){}location.reload()});
+$('#prev').addEventListener('click',()=>show(p-1));$('#next').addEventListener('click',()=>show(p+1));
+$('#tapL').addEventListener('click',()=>show(p-1));$('#tapR').addEventListener('click',()=>show(p+1));
+$('#jump').addEventListener('change',e=>{show(+e.target.value);window.scrollTo(0,0)});
+$('#pnum').addEventListener('change',e=>{const v=parseInt(e.target.value,10);show(isNaN(v)?p:v)});
+$('#hide').addEventListener('click',e=>{hid=!hid;document.body.classList.toggle('hidden',hid);e.target.classList.toggle('on',hid);e.target.textContent=hid?'Show answers':'Hide answers';show(p)});
+document.addEventListener('keydown',e=>{if($('#app').style.display!=='block'||e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;if(e.key==='ArrowRight')show(p+1);if(e.key==='ArrowLeft')show(p-1)});
+window.addEventListener('hashchange',()=>{const m=location.hash.match(/^#page-(\d+)$/);if(m&&+m[1]!==p)show(+m[1])});
+if(user)start();
+}
+</script>
+</body>
+</html>
