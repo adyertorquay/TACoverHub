@@ -126,13 +126,18 @@ button,input,select{font:inherit;color:inherit}
 .tile.has{border-top:5px solid var(--gold)}
 .tile.has .st{color:var(--gold-2)}
 .tile[disabled]{opacity:.45;cursor:not-allowed}
-.grid.lessons{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
-.tile.ls{border-top:5px solid var(--gold)}
-.tile.ls .nm{font-size:1.5rem}
-.tile.ls .st{color:var(--ink);font-size:.9rem;font-weight:600;line-height:1.3}
-.tile.ls .pp{font-size:.78rem;color:var(--muted);font-weight:600}
-.tile.cv{border-top-color:var(--slate)}
-.grp{font-size:.8rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:22px 0 10px}
+.grid.lessons{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.tile.ls{min-height:0;padding:10px 14px 11px;gap:4px;justify-content:flex-start;border-left:5px solid var(--gold)}
+.tile.ls .hd{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.tile.ls .nm{font-size:1.15rem}
+.tile.ls .pp{font-size:.75rem;color:var(--muted);font-weight:600;white-space:nowrap}
+.tile.ls .st{color:var(--ink);font-size:.86rem;font-weight:600;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tile.cv{border-left-color:var(--slate)}
+.tile.cv .nm{color:var(--gold-2)}
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:.82rem;color:var(--muted);margin:-8px 0 12px}
+.key i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:6px}
+@media(max-width:900px){.grid.lessons{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:640px){.grid.lessons{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.grid.big .tile .nm{font-size:1.6rem}}
 </style>
 <style>
@@ -233,11 +238,11 @@ async function renderLessons(st){
   document.title=B.title+' – Cover Lesson Hub';
   const T=B.pages,L=B.lessons.filter(l=>l.n);
   const end=l=>{const nx=B.lessons.filter(x=>x.page>l.page).map(x=>x.page);return (nx.length?Math.min(...nx):T+1)-1};
-  const lt=l=>'<button type="button" class="tile ls'+(l.cover?' cv':'')+'" data-h="'+hashFor(bk.subject,bk.cycle,bk.year,l.page)+'"><span class="nm">'+(l.cover?'Cover lesson '+esc(l.n.replace(/^C/,'')):'Lesson '+esc(l.n))+'</span><span class="st">'+esc(l.t.replace(/^Cover lesson \d+: /,''))+'</span><span class="pp">Pages '+l.page+'–'+end(l)+'</span></button>';
+  const lt=l=>'<button type="button" class="tile ls'+(l.cover?' cv':'')+'" data-h="'+hashFor(bk.subject,bk.cycle,bk.year,l.page)+'"><span class="hd"><span class="nm">'+(l.cover?'Cover '+esc(l.n.replace(/^C/,'')):'Lesson '+esc(l.n))+'</span><span class="pp">p.'+l.page+(end(l)>l.page?'–'+end(l):'')+'</span></span><span class="st">'+esc(l.t.replace(/^Cover lesson \d+: /,''))+'</span></button>';
   const main=L.filter(l=>!l.cover),cov=L.filter(l=>l.cover);
   $('#pick').innerHTML=crumbs(st)+'<div class="step">Step 4 of 4</div><h2>Which lesson?</h2><p class="lead">'+esc(B.title)+' · '+esc(B.topic||'')+'. Ask the class where they got to, or check the cover slip.</p>'+
-    '<div class="grid lessons">'+main.map(lt).join('')+'</div>'+
-    (cov.length?'<div class="grp">Stand-alone cover lessons – no teacher input needed</div><div class="grid lessons">'+cov.map(lt).join('')+'</div>':'');
+    (cov.length?'<div class="key"><span><i style="background:var(--gold)"></i>Booklet lessons</span><span><i style="background:var(--slate)"></i>Stand-alone cover lessons – no teacher input needed</span></div>':'')+
+    '<div class="grid lessons">'+main.concat(cov).map(lt).join('')+'</div>';
   window.scrollTo(0,0);
 }
 $('#pick').addEventListener('click',e=>{const b=e.target.closest('[data-h]');if(b)go(b.dataset.h||'#')});
