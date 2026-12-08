@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex, nofollow, noimageindex">
 <title>Cover Lesson Hub</title>
-<meta name="claude:search" content="A Torquay Academy cover-teacher hub in the school's charcoal-and-gold house style: staff sign in and flip through a page-for-page copy of a student lesson booklet with every answer written onto the pages in red handwriting. A side panel gives a 100-minute lesson plan, notes and typed answers, and answers can be hidden for projecting. Also called a teacher answer key, virtual workbook or cover work pack.">
+<meta name="claude:search" content="A Torquay Academy cover-teacher hub in the school's charcoal-and-gold house style: staff sign in, choose the subject, cycle and year group they are covering, and flip through a page-for-page copy of a student lesson booklet with every answer written onto the pages in red handwriting. A side panel gives a 100-minute lesson plan, notes and typed answers, and answers can be hidden for projecting. Also called a teacher answer key, virtual workbook or cover work pack.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -82,16 +82,47 @@ button,input,select{font:inherit;color:inherit}
 <div class="top">
   <div class="bar">
     <div class="brand"><img class="logo" src="ta-logo.png" alt="Torquay Academy"><div><h1>Cover Lesson Hub</h1><div class="tagline">every second counts</div></div></div>
+    <span class="vctl"><button class="btn" id="change" type="button">Change lesson</button>
     <select id="jump" aria-label="Go to lesson"></select>
     <button class="btn" id="prev" type="button" aria-label="Previous page">‹</button>
     <span class="pg"><input id="pnum" inputmode="numeric" aria-label="Page number"> / <span id="ptot"></span></span>
     <button class="btn" id="next" type="button" aria-label="Next page">›</button>
-    <button class="btn primary" id="hide" type="button">Hide answers</button>
+    <button class="btn primary" id="hide" type="button">Hide answers</button></span>
+    <span class="who" id="who"></span>
     <button class="btn" id="out" type="button">Sign out</button>
   </div>
   <div class="houses" aria-hidden="true"><i style="background:#3954A5"></i><i style="background:#88CDEA"></i><i style="background:#ED2226"></i><i style="background:#FDE900"></i><i style="background:#F78F1E"></i><i style="background:#139C4C"></i><i style="background:#54C3BD"></i><i style="background:#6F439A"></i></div>
 </div>
 
+<style>
+.vctl{display:contents}
+#app.picking .vctl{display:none}
+.who{color:var(--muted);font-weight:600;font-size:.9rem}
+#app:not(.picking) .who,#app:not(.picking) .brand .tagline{display:none}
+#app:not(.picking) .bar select{max-width:260px}
+#pick{max-width:1100px;margin:0 auto;padding:32px max(3vw,16px) 64px}
+#app:not(.picking) #pick{display:none}
+#app.picking .desk{display:none}
+.crumbs{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:18px}
+.crumbs button{background:none;border:0;padding:6px 4px;color:var(--gold-2);font-weight:700;cursor:pointer;min-height:36px;text-decoration:underline;text-underline-offset:3px}
+.crumbs span{color:var(--muted)}
+.crumbs b{padding:6px 4px}
+.step{font-size:.75rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--gold-2);margin-bottom:6px}
+#pick h2{font-size:clamp(1.8rem,4vw,2.6rem);margin-bottom:6px}
+#pick .lead{color:var(--muted);margin:0 0 22px;max-width:60ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px}
+.grid.big{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.tile{position:relative;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 18px 16px;min-height:96px;cursor:pointer;display:flex;flex-direction:column;justify-content:space-between;gap:10px;font-weight:700;color:var(--ink);transition:border-color .15s,transform .15s}
+.tile:hover:not([disabled]){border-color:var(--gold);transform:translateY(-2px)}
+.tile .nm{font-family:var(--display);font-size:1.2rem;line-height:1.15}
+.grid.big .tile .nm{font-size:2rem;letter-spacing:-.02em;white-space:nowrap}
+.tile .st{font-size:.8rem;font-weight:600;color:var(--muted)}
+.tile.has{border-top:5px solid var(--gold)}
+.tile.has .st{color:var(--gold-2)}
+.tile[disabled]{opacity:.45;cursor:not-allowed}
+.find{width:min(420px,100%);min-height:46px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:16px;margin-bottom:18px}
+@media(max-width:520px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.grid.big .tile .nm{font-size:1.6rem}}
+</style>
 <style>
 .desk{display:grid;grid-template-columns:minmax(0,760px) minmax(0,340px);gap:28px;justify-content:center;padding:28px max(3vw,12px) 60px;align-items:start}
 .page{position:relative;background:#fff;border-radius:4px;box-shadow:0 2px 4px #0003,0 24px 50px -20px #000a;aspect-ratio:1125/1625;overflow:hidden}
@@ -121,54 +152,120 @@ button,input,select{font:inherit;color:inherit}
 @media(max-width:900px){.desk{grid-template-columns:minmax(0,760px);gap:18px}.sheet{position:static;max-height:none}.brand .tagline{display:none}.bar select{max-width:none;flex:1 1 100%;order:5}}
 @media(max-width:520px){.brand{flex:1 1 100%}.brand h1{font-size:1.1rem}.brand .logo{height:36px}}
 </style>
+<section id="pick" aria-live="polite"></section>
+
 <div class="desk">
   <div class="page" id="page"><img id="img" alt=""><button class="tap l" id="tapL" type="button" aria-label="Previous page"></button><button class="tap r" id="tapR" type="button" aria-label="Next page"></button></div>
   <aside class="sheet" id="sheet" aria-live="polite"></aside>
 </div>
 </div>
 
-<script src="data.js"></script>
 <script>
 {
-const CODE='TACOVER',TOTAL=95;
+const CODE='TACOVER';
+/* Add a booklet: put its ans/, clean/ and data.js in booklets/<subject>/c<cycle>-y<year>/ and add a line here. */
+const CATALOG=[
+  {subject:'Business',cycle:3,year:10,dir:'booklets/business/c3-y10/'}
+];
+const SUBJECTS=['Art','Business','Computer Science','Design & Technology','Drama','English','Food & Nutrition','French','Geography','Health & Social Care','History','Maths','Media Studies','Music','PE','Psychology','RE','Science','Sociology','Spanish'];
+const CYCLES=[1,2,3,4],YEARS=[7,8,9,10,11,12,13];
 const PLAN=[['0–10','Do Now in silence, then go through the answers; students mark /5 and write an EBI.'],['10–15','Calculation practice – show the working on the board.'],['15–35','Teacher Exposition: read the information pages together, picking students to read.'],['35–60','Deliberate Practice: I do / we do / you do tasks, checking with the red answers.'],['60–75','Check for Understanding questions; go through the circled answers.'],['75–95','Exam practice in silence, then read the model answer; students improve theirs in a different colour.'],['95–100','Pack away. Leave a note on who was absent and where the class got to.']];
 const PLANC=[['0–10','Do Now in silence, then go through the answers.'],['10–20','Calculation practice – show the working on the board.'],['20–50','Read the information; re-read three points at a time and write them from memory on the retrieval page.'],['50–75','Case study questions.'],['75–95','Key-term questions and the exam question.'],['95–100','Pack away and leave a note for the class teacher.']];
 const $=s=>document.querySelector(s);
-let hid=false;
-const src=(n,h=hid)=>(h?'clean/c-':'ans/a-')+String(n).padStart(2,'0')+'.jpg';
-let p=1,user='';
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const slug=t=>t.toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const subjBySlug=Object.fromEntries(SUBJECTS.map(n=>[slug(n),n]));
+const books=f=>CATALOG.filter(b=>(!f.s||b.subject===f.s)&&(!f.c||b.cycle===f.c)&&(!f.y||b.year===f.y));
+const plural=(n,w)=>n+' '+w+(n===1?'':'s');
+let user='',B=null,BK=null,p=1,hid=false;
 try{user=sessionStorage.getItem('chUser')||''}catch(e){}
-const starts=LESSONS.filter(l=>l.n);
-function lessonAt(n){let cur=null;for(const l of starts)if(l.page<=n)cur=l;return cur}
-function show(n){
-  p=Math.min(TOTAL,Math.max(1,n));
-  $('#img').src=src(p);$('#img').alt='Booklet page '+p;
-  $('#pnum').value=p;
-  const l=lessonAt(p);
-  const opt=LESSONS.slice().reverse().find(x=>x.page<=p);$('#jump').value=String(opt?opt.page:1);
-  const items=ANS[p]||[];
-  let h=`<h1>Page ${p}</h1><div class="sub">${l?(l.cover?'':'Lesson '+l.n+' · ')+l.t:'Front of booklet'}</div>`;
-  if(l&&l.page===p){h+=`<div class="plan"><b>Your 100-minute plan</b>${(l.cover?PLANC:PLAN).map(r=>`<div><span>${r[0]} min</span><span>${r[1]}</span></div>`).join('')}</div>`}
-  const notes=items.filter(s=>!s.qs.length),typed=items.filter(s=>s.qs.length);
-  for(const s of notes){h+=`<h2>${s.h}</h2><p class="note">${s.note}</p>`}
-  if(typed.length){h+=`<details class="typed"><summary>Typed answers for this page</summary>${typed.map(s=>`<h2>${s.h}</h2>${s.note?`<p class="note">${s.note}</p>`:''}${s.qs.map(q=>`<div class="q"><div class="qt">${q[0]}</div><div class="a">${q[1]}</div></div>`).join('')}`).join('')}</details>`}
-  else if(!notes.length)h+=`<p class="blank">Nothing to answer on this page.</p>`;
-  $('#sheet').innerHTML=h;$('#sheet').scrollTop=0;
-  if(location.hash!=='#page-'+p)history.replaceState(null,'','#page-'+p);
-  [p+1,p-1].forEach(k=>{if(k>=1&&k<=TOTAL){const i=new Image();i.src=src(k)}});
+
+function parse(){
+  const m=location.hash.match(/^#s-([a-z0-9-]+?)(?:-c([1-4]))?(?:-y(\d{1,2}))?(?:-p(\d+))?$/);
+  if(!m||!subjBySlug[m[1]])return {};
+  return {s:subjBySlug[m[1]],c:m[2]?+m[2]:0,y:m[3]?+m[3]:0,p:m[4]?+m[4]:0};
 }
-function start(){$('#gate').style.display='none';$('#app').style.display='block';$('#ptot').textContent=TOTAL;
-  $('#jump').innerHTML=LESSONS.map(l=>`<option value="${l.page}">${l.n?(l.cover?'':'Lesson '+l.n+': '):''}${l.t} (p.${l.page})</option>`).join('');
-  const m=location.hash.match(/^#page-(\d+)$/);show(m?+m[1]:1);}
+const hashFor=(s,c,y,pg)=>'#s-'+slug(s)+(c?'-c'+c:'')+(y?'-y'+y:'')+(pg?'-p'+pg:'');
+function go(h){if(location.hash===h)route();else location.hash=h}
+
+function crumbs(st){
+  const parts=[['Subjects','']];
+  if(st.s)parts.push([st.s,hashFor(st.s)]);
+  if(st.c)parts.push(['Cycle '+st.c,hashFor(st.s,st.c)]);
+  return '<nav class="crumbs" aria-label="Your choices">'+parts.map((x,i)=>i===parts.length-1?'<b>'+esc(x[0])+'</b>':'<button type="button" data-h="'+x[1]+'">'+esc(x[0])+'</button><span>›</span>').join('')+'</nav>';
+}
+function tile(name,n,h,big){
+  return '<button type="button" class="tile'+(n?' has':'')+'" '+(n?'data-h="'+h+'"':'disabled')+'><span class="nm">'+esc(name)+'</span><span class="st">'+(n?plural(n,'booklet')+' ready':'No booklet yet')+'</span></button>';
+}
+function renderPick(st){
+  $('#app').classList.add('picking');document.title='Cover Lesson Hub';
+  let h='';
+  if(!st.s){
+    h=crumbs(st)+'<div class="step">Step 1 of 3</div><h2>Which subject are you covering?</h2><p class="lead">Hi '+esc(user)+'. Choose the subject, then the cycle and year group, and the class’s booklet opens with every answer filled in.</p><input class="find" id="find" type="search" placeholder="Search subjects" aria-label="Search subjects"><div class="grid" id="sg">'+
+      SUBJECTS.map(n=>tile(n,books({s:n}).length,hashFor(n))).join('')+'</div>';
+  }else if(!st.c){
+    h=crumbs(st)+'<div class="step">Step 2 of 3</div><h2>'+esc(st.s)+': which cycle?</h2><p class="lead">Check the front of the students’ booklet if you’re not sure.</p><div class="grid big">'+
+      CYCLES.map(c=>tile('Cycle '+c,books({s:st.s,c}).length,hashFor(st.s,c))).join('')+'</div>';
+  }else{
+    h=crumbs(st)+'<div class="step">Step 3 of 3</div><h2>'+esc(st.s)+', Cycle '+st.c+': which year group?</h2><p class="lead">Pick the year group on your cover slip.</p><div class="grid big">'+
+      YEARS.map(y=>tile('Year '+y,books({s:st.s,c:st.c,y}).length,hashFor(st.s,st.c,y))).join('')+'</div>';
+  }
+  $('#pick').innerHTML=h;window.scrollTo(0,0);
+  const f=$('#find');if(f)f.addEventListener('input',()=>{const q=f.value.trim().toLowerCase();document.querySelectorAll('#sg .tile').forEach(t=>t.hidden=!!q&&!t.querySelector('.nm').textContent.toLowerCase().includes(q))});
+}
+$('#pick').addEventListener('click',e=>{const b=e.target.closest('[data-h]');if(b)go(b.dataset.h||'#')});
+
+function loadBook(bk){
+  return new Promise((res,rej)=>{
+    if(BK===bk&&B)return res();
+    const sc=document.createElement('script');sc.src=bk.dir+'data.js';
+    sc.onload=()=>{B=window.BOOKLET;BK=bk;res()};sc.onerror=rej;document.body.appendChild(sc);
+  });
+}
+const src=(n,h=hid)=>BK.dir+(h?'clean/c-':'ans/a-')+String(n).padStart(2,'0')+'.jpg';
+function lessonAt(n){let cur=null;for(const l of B.lessons)if(l.n&&l.page<=n)cur=l;return cur}
+function show(n){
+  const T=B.pages;p=Math.min(T,Math.max(1,n));
+  $('#img').src=src(p);$('#img').alt='Booklet page '+p;$('#pnum').value=p;
+  const l=lessonAt(p);
+  const opt=B.lessons.slice().reverse().find(x=>x.page<=p);$('#jump').value=String(opt?opt.page:1);
+  const items=B.answers[p]||[];
+  let h='<h1>Page '+p+'</h1><div class="sub">'+esc(B.title)+(l?' · '+(l.cover?'':'Lesson '+l.n+': ')+l.t:'')+'</div>';
+  if(l&&l.page===p){h+='<div class="plan"><b>Your 100-minute plan</b>'+(l.cover?PLANC:PLAN).map(r=>'<div><span>'+r[0]+' min</span><span>'+r[1]+'</span></div>').join('')+'</div>'}
+  const notes=items.filter(s=>!s.qs.length),typed=items.filter(s=>s.qs.length);
+  for(const s of notes)h+='<h2>'+s.h+'</h2><p class="note">'+s.note+'</p>';
+  if(typed.length)h+='<details class="typed"><summary>Typed answers for this page</summary>'+typed.map(s=>'<h2>'+s.h+'</h2>'+(s.note?'<p class="note">'+s.note+'</p>':'')+s.qs.map(q=>'<div class="q"><div class="qt">'+q[0]+'</div><div class="a">'+q[1]+'</div></div>').join('')).join('')+'</details>';
+  else if(!notes.length)h+='<p class="blank">Nothing to answer on this page.</p>';
+  $('#sheet').innerHTML=h;$('#sheet').scrollTop=0;
+  const want=hashFor(BK.subject,BK.cycle,BK.year,p);
+  if(location.hash!==want)history.replaceState(null,'',want);
+  [p+1,p-1].forEach(k=>{if(k>=1&&k<=T){const i=new Image();i.src=src(k)}});
+}
+async function openBook(st){
+  const bk=books(st)[0];
+  if(!bk){go(hashFor(st.s,st.c));return}
+  try{await loadBook(bk)}catch(e){$('#pick').innerHTML='<p class="lead">That booklet could not be loaded. Check your connection and try again.</p>';return}
+  $('#app').classList.remove('picking');document.title=B.title+' – Cover Lesson Hub';
+  $('#ptot').textContent=B.pages;
+  $('#jump').innerHTML=B.lessons.map(l=>'<option value="'+l.page+'">'+(l.n?(l.cover?'':'Lesson '+l.n+': '):'')+esc(l.t)+' (p.'+l.page+')</option>').join('');
+  show(st.p||1);window.scrollTo(0,0);
+}
+function route(){
+  if(!user)return;
+  const st=parse();
+  if(st.s&&st.c&&st.y)openBook(st);else renderPick(st);
+}
+function start(){$('#gate').style.display='none';$('#app').style.display='block';$('#who').textContent=user;route()}
 $('#loginForm').addEventListener('submit',e=>{e.preventDefault();if($('#code').value.trim().toUpperCase().replace(/\s/g,'')!==CODE){$('#err').textContent='That code isn’t right. Check with the cover manager.';return}user=$('#nm').value.trim()||'Staff';try{sessionStorage.setItem('chUser',user)}catch(e){}start()});
-$('#out').addEventListener('click',()=>{try{sessionStorage.removeItem('chUser')}catch(e){}location.reload()});
+$('#out').addEventListener('click',()=>{try{sessionStorage.removeItem('chUser')}catch(e){}location.hash='';location.reload()});
+$('#change').addEventListener('click',()=>go(hashFor(BK.subject,BK.cycle)));
 $('#prev').addEventListener('click',()=>show(p-1));$('#next').addEventListener('click',()=>show(p+1));
 $('#tapL').addEventListener('click',()=>show(p-1));$('#tapR').addEventListener('click',()=>show(p+1));
 $('#jump').addEventListener('change',e=>{show(+e.target.value);window.scrollTo(0,0)});
 $('#pnum').addEventListener('change',e=>{const v=parseInt(e.target.value,10);show(isNaN(v)?p:v)});
 $('#hide').addEventListener('click',e=>{hid=!hid;document.body.classList.toggle('hidden',hid);e.target.classList.toggle('on',hid);e.target.textContent=hid?'Show answers':'Hide answers';show(p)});
-document.addEventListener('keydown',e=>{if($('#app').style.display!=='block'||e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;if(e.key==='ArrowRight')show(p+1);if(e.key==='ArrowLeft')show(p-1)});
-window.addEventListener('hashchange',()=>{const m=location.hash.match(/^#page-(\d+)$/);if(m&&+m[1]!==p)show(+m[1])});
+document.addEventListener('keydown',e=>{if($('#app').style.display!=='block'||$('#app').classList.contains('picking')||/INPUT|SELECT/.test(e.target.tagName))return;if(e.key==='ArrowRight')show(p+1);if(e.key==='ArrowLeft')show(p-1)});
+window.addEventListener('hashchange',()=>{const st=parse();if(st.s&&st.c&&st.y&&BK&&!$('#app').classList.contains('picking')&&BK.subject===st.s&&BK.cycle===st.c&&BK.year===st.y){if(st.p&&st.p!==p)show(st.p)}else route()});
 if(user)start();
 }
 </script>
