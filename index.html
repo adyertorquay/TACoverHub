@@ -18,6 +18,8 @@
  --display:Arial,Helvetica,"Liberation Sans",sans-serif;--body:"Open Sans","Segoe UI",system-ui,sans-serif;color-scheme:dark}
 @media (prefers-color-scheme:light){:root:not([data-theme=dark]){--bg:#fff;--panel:#F2F2F0;--panel-2:#E8E8E5;--line:#D6D6D2;--ink:#121316;--muted:#64666B;--gold-2:#8A6400;--glow:rgba(224,170,46,.07);--inv:0;--paper:#F6F6F4;color-scheme:light}}
 :root[data-theme=light]{--bg:#fff;--panel:#F2F2F0;--panel-2:#E8E8E5;--line:#D6D6D2;--ink:#121316;--muted:#64666B;--gold-2:#8A6400;--glow:rgba(224,170,46,.07);--inv:0;--paper:#F6F6F4;color-scheme:light}
+body[data-ch=light]{--bg:#fff;--panel:#F2F2F0;--panel-2:#E8E8E5;--line:#D6D6D2;--ink:#121316;--muted:#64666B;--gold-2:#8A6400;--glow:rgba(224,170,46,.07);--inv:0;--paper:#F6F6F4;color-scheme:light}
+body[data-ch=dark]{--bg:#111214;--panel:#1C1E22;--panel-2:#23262B;--line:#33373E;--ink:#F4F4F2;--muted:#A3A6AD;--gold-2:#F2CF7A;--glow:rgba(224,170,46,.13);--inv:1;--paper:#111214;color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;min-height:100vh;background:radial-gradient(1400px 900px at 90% -10%,var(--glow),transparent 60%),var(--paper);color:var(--ink);font:16px/1.5 var(--body);overflow-x:clip}
 h1,h2{font-family:var(--display);font-weight:700;line-height:1.1;text-wrap:balance;margin:0;letter-spacing:-.02em}
@@ -33,6 +35,7 @@ button,input,select{font:inherit;color:inherit}
 </style>
 </head>
 <body>
+<script>try{var t=localStorage.getItem("chTheme");if(t==="light"||t==="dark")document.body.dataset.ch=t}catch(e){}</script>
 
 <style>
 #gate{min-height:100vh;display:grid;place-items:center;padding:24px 16px}
@@ -46,6 +49,7 @@ button,input,select{font:inherit;color:inherit}
 .card input{width:100%;min-height:46px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:16px}
 .card .btn{width:100%;min-height:48px;margin-top:8px;font-size:1rem}
 .err{color:#E24B5B;font-size:.9rem;min-height:20px}
+.linkish{background:none;border:0;padding:6px;color:var(--gold-2);font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer;align-self:center;min-height:36px}
 .values{font-size:.72rem;font-weight:600;letter-spacing:.22em;text-transform:uppercase;color:var(--gold-2);margin:0 0 18px}
 .card .houses{margin:0 -32px}
 </style>
@@ -61,6 +65,7 @@ button,input,select{font:inherit;color:inherit}
     <input id="code" type="password" autocomplete="off" required>
     <button class="btn primary go" type="submit">Open the booklet</button>
     <div class="err" id="err"></div>
+    <button class="linkish themebtn" type="button" aria-label="Switch light or dark mode"></button>
     <div class="values">Hard Work · Integrity · Pride</div>
     <div class="houses" aria-hidden="true"><i style="background:#3954A5"></i><i style="background:#88CDEA"></i><i style="background:#ED2226"></i><i style="background:#FDE900"></i><i style="background:#F78F1E"></i><i style="background:#139C4C"></i><i style="background:#54C3BD"></i><i style="background:#6F439A"></i></div>
   </form>
@@ -89,6 +94,7 @@ button,input,select{font:inherit;color:inherit}
     <button class="btn" id="next" type="button" aria-label="Next page">›</button>
     <button class="btn primary" id="hide" type="button">Hide answers</button></span>
     <span class="who" id="who"></span>
+    <button class="btn themebtn" type="button" aria-label="Switch light or dark mode"></button>
     <button class="btn" id="out" type="button">Sign out</button>
   </div>
   <div class="houses" aria-hidden="true"><i style="background:#3954A5"></i><i style="background:#88CDEA"></i><i style="background:#ED2226"></i><i style="background:#FDE900"></i><i style="background:#F78F1E"></i><i style="background:#139C4C"></i><i style="background:#54C3BD"></i><i style="background:#6F439A"></i></div>
@@ -266,6 +272,11 @@ $('#pnum').addEventListener('change',e=>{const v=parseInt(e.target.value,10);sho
 $('#hide').addEventListener('click',e=>{hid=!hid;document.body.classList.toggle('hidden',hid);e.target.classList.toggle('on',hid);e.target.textContent=hid?'Show answers':'Hide answers';show(p)});
 document.addEventListener('keydown',e=>{if($('#app').style.display!=='block'||$('#app').classList.contains('picking')||/INPUT|SELECT/.test(e.target.tagName))return;if(e.key==='ArrowRight')show(p+1);if(e.key==='ArrowLeft')show(p-1)});
 window.addEventListener('hashchange',()=>{const st=parse();if(st.s&&st.c&&st.y&&BK&&!$('#app').classList.contains('picking')&&BK.subject===st.s&&BK.cycle===st.c&&BK.year===st.y){if(st.p&&st.p!==p)show(st.p)}else route()});
+function curTheme(){const b=document.body.dataset.ch;if(b==='light'||b==='dark')return b;const r=document.documentElement.dataset;if(r.theme==='light'||r.theme==='dark')return r.theme;return matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'}
+function paintTheme(){const t=curTheme();document.querySelectorAll('.themebtn').forEach(b=>b.textContent=t==='dark'?'☀ Light mode':'☾ Dark mode')}
+document.querySelectorAll('.themebtn').forEach(b=>b.addEventListener('click',()=>{const n=curTheme()==='dark'?'light':'dark';document.body.dataset.ch=n;try{localStorage.setItem('chTheme',n)}catch(e){}paintTheme()}));
+try{matchMedia('(prefers-color-scheme: light)').addEventListener('change',paintTheme)}catch(e){}
+paintTheme();
 if(user)start();
 }
 </script>
