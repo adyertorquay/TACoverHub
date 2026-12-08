@@ -81,6 +81,12 @@ button,input,select{font:inherit;color:inherit}
 .brand .tagline{font-size:.9rem}
 .bar select{min-height:42px;padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);max-width:330px;font-weight:600}
 .pg{font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--muted);font-weight:600}
+.pcol{display:flex;flex-direction:column;gap:12px}
+.pnav{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px}
+.pnav .btn{min-width:120px}
+.btn:disabled{opacity:.4;cursor:default;border-color:var(--line)}
+.pnav .pg input{width:62px;min-height:42px;text-align:center;border-radius:8px;border:1px solid var(--line);background:var(--bg);font-size:16px;font-weight:700;margin:0 4px}
+@media(max-width:520px){.pnav .btn{min-width:0}}
 .pg input{width:58px;min-height:42px;text-align:center;border-radius:8px;border:1px solid var(--line);background:var(--bg);font-size:16px;font-weight:700}
 </style>
 <div id="app">
@@ -89,9 +95,6 @@ button,input,select{font:inherit;color:inherit}
     <div class="brand"><img class="logo" src="ta-logo.png" alt="Torquay Academy"><div><h1>Cover Lesson Hub</h1><div class="tagline">every second counts</div></div></div>
     <span class="vctl"><button class="btn" id="change" type="button">Change lesson</button>
     <select id="jump" aria-label="Go to lesson"></select>
-    <button class="btn" id="prev" type="button" aria-label="Previous page">‹</button>
-    <span class="pg"><input id="pnum" inputmode="numeric" aria-label="Page number"> / <span id="ptot"></span></span>
-    <button class="btn" id="next" type="button" aria-label="Next page">›</button>
     <button class="btn primary" id="hide" type="button">Hide answers</button></span>
     <span class="who" id="who"></span>
     <button class="btn themebtn" type="button" aria-label="Switch light or dark mode"></button>
@@ -172,7 +175,19 @@ button,input,select{font:inherit;color:inherit}
 <section id="pick" aria-live="polite"></section>
 
 <div class="desk">
-  <div class="page" id="page"><img id="img" alt=""><button class="tap l" id="tapL" type="button" aria-label="Previous page"></button><button class="tap r" id="tapR" type="button" aria-label="Next page"></button></div>
+  <div class="pcol">
+    <nav class="pnav" aria-label="Page navigation">
+      <button class="btn prevb" type="button">‹ Previous</button>
+      <span class="pg">Page <input id="pnum" inputmode="numeric" aria-label="Page number"> of <span id="ptot"></span></span>
+      <button class="btn nextb" type="button">Next ›</button>
+    </nav>
+    <div class="page" id="page"><img id="img" alt=""><button class="tap l" id="tapL" type="button" aria-label="Previous page"></button><button class="tap r" id="tapR" type="button" aria-label="Next page"></button></div>
+    <nav class="pnav" aria-label="Page navigation">
+      <button class="btn prevb" type="button">‹ Previous</button>
+      <span class="pg pcur"></span>
+      <button class="btn nextb" type="button">Next ›</button>
+    </nav>
+  </div>
   <aside class="sheet" id="sheet" aria-live="polite"></aside>
 </div>
 </div>
@@ -258,7 +273,7 @@ const src=(n,h=hid)=>BK.dir+(h?'clean/c-':'ans/a-')+String(n).padStart(2,'0')+'.
 function lessonAt(n){let cur=null;for(const l of B.lessons)if(l.n&&l.page<=n)cur=l;return cur}
 function show(n){
   const T=B.pages;p=Math.min(T,Math.max(1,n));
-  $('#img').src=src(p);$('#img').alt='Booklet page '+p;$('#pnum').value=p;
+  $('#img').src=src(p);$('#img').alt='Booklet page '+p;$('#pnum').value=p;$('.pcur').textContent='Page '+p+' of '+T;document.querySelectorAll('.prevb').forEach(b=>b.disabled=p<=1);document.querySelectorAll('.nextb').forEach(b=>b.disabled=p>=T);
   const l=lessonAt(p);
   const opt=B.lessons.slice().reverse().find(x=>x.page<=p);$('#jump').value=String(opt?opt.page:1);
   const items=B.answers[p]||[];
@@ -291,7 +306,8 @@ function start(){$('#gate').style.display='none';$('#app').style.display='block'
 $('#loginForm').addEventListener('submit',e=>{e.preventDefault();if($('#code').value.trim().toUpperCase().replace(/\s/g,'')!==CODE){$('#err').textContent='That code isn’t right. Check with the cover manager.';return}user=$('#nm').value.trim()||'Staff';try{sessionStorage.setItem('chUser',user)}catch(e){}start()});
 $('#out').addEventListener('click',()=>{try{sessionStorage.removeItem('chUser')}catch(e){}location.hash='';location.reload()});
 $('#change').addEventListener('click',()=>go(hashFor(BK.subject,BK.cycle,BK.year)));
-$('#prev').addEventListener('click',()=>show(p-1));$('#next').addEventListener('click',()=>show(p+1));
+const toTop=()=>{const r=$('.pcol').getBoundingClientRect();if(r.top<0)window.scrollBy({top:r.top-110})};
+document.querySelectorAll('.prevb').forEach(b=>b.addEventListener('click',()=>{show(p-1);toTop()}));document.querySelectorAll('.nextb').forEach(b=>b.addEventListener('click',()=>{show(p+1);toTop()}));
 $('#tapL').addEventListener('click',()=>show(p-1));$('#tapR').addEventListener('click',()=>show(p+1));
 $('#jump').addEventListener('change',e=>{show(+e.target.value);window.scrollTo(0,0)});
 $('#pnum').addEventListener('change',e=>{const v=parseInt(e.target.value,10);show(isNaN(v)?p:v)});
