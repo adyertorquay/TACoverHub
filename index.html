@@ -126,7 +126,6 @@ button,input,select{font:inherit;color:inherit}
 .tile.has{border-top:5px solid var(--gold)}
 .tile.has .st{color:var(--gold-2)}
 .tile[disabled]{opacity:.45;cursor:not-allowed}
-.find{width:min(420px,100%);min-height:46px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:16px;margin-bottom:18px}
 @media(max-width:520px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.grid.big .tile .nm{font-size:1.6rem}}
 </style>
 <style>
@@ -207,7 +206,7 @@ function renderPick(st){
   $('#app').classList.add('picking');document.title='Cover Lesson Hub';
   let h='';
   if(!st.s){
-    h=crumbs(st)+'<div class="step">Step 1 of 3</div><h2>Which subject are you covering?</h2><p class="lead">Hi '+esc(user)+'. Choose the subject, then the cycle and year group, and the class’s booklet opens with every answer filled in.</p><input class="find" id="find" type="search" placeholder="Search subjects" aria-label="Search subjects"><div class="grid" id="sg">'+
+    h=crumbs(st)+'<div class="step">Step 1 of 3</div><h2>Which subject are you covering?</h2><p class="lead">Hi '+esc(user)+'. Choose the subject, then the cycle and year group, and the class’s booklet opens with every answer filled in.</p><div class="grid" id="sg">'+
       SUBJECTS.map(n=>tile(n,books({s:n}).length,hashFor(n))).join('')+'</div>';
   }else if(!st.c){
     h=crumbs(st)+'<div class="step">Step 2 of 3</div><h2>'+esc(st.s)+': which cycle?</h2><p class="lead">Check the front of the students’ booklet if you’re not sure.</p><div class="grid big">'+
@@ -217,7 +216,6 @@ function renderPick(st){
       YEARS.map(y=>tile('Year '+y,books({s:st.s,c:st.c,y}).length,hashFor(st.s,st.c,y))).join('')+'</div>';
   }
   $('#pick').innerHTML=h;window.scrollTo(0,0);
-  const f=$('#find');if(f)f.addEventListener('input',()=>{const q=f.value.trim().toLowerCase();document.querySelectorAll('#sg .tile').forEach(t=>t.hidden=!!q&&!t.querySelector('.nm').textContent.toLowerCase().includes(q))});
 }
 $('#pick').addEventListener('click',e=>{const b=e.target.closest('[data-h]');if(b)go(b.dataset.h||'#')});
 
