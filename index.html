@@ -96,6 +96,8 @@ button,input,select{font:inherit;color:inherit}
     <span class="vctl"><button class="btn" id="change" type="button">Change lesson</button>
     <select id="jump" aria-label="Go to lesson"></select>
     <button class="btn primary" id="hide" type="button">Hide answers</button></span>
+    <button class="btn upb" id="upBtn" type="button">⬆ Upload booklet</button>
+    <button class="btn upb" id="adminBtn" type="button" hidden>Uploads</button>
     <span class="who" id="who"></span>
     <button class="btn themebtn" type="button" aria-label="Switch light or dark mode"></button>
     <button class="btn" id="out" type="button">Sign out</button>
@@ -172,6 +174,24 @@ button,input,select{font:inherit;color:inherit}
 @media(max-width:900px){.desk{grid-template-columns:minmax(0,760px);gap:18px}.sheet{position:static;max-height:none}.brand .tagline{display:none}.bar select{max-width:none;flex:1 1 100%;order:5}}
 @media(max-width:520px){.brand{flex:1 1 100%}.brand h1{font-size:1.1rem}.brand .logo{height:36px}}
 </style>
+<style>
+#app:not(.picking) .upb{display:none}
+.tile.wait{border-top:5px solid var(--slate);opacity:.8}.tile.wait .st{color:var(--gold-2)}
+.upcard{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px;max-width:720px;border-top:6px solid var(--gold)}
+.frow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:14px}
+.upcard label{display:flex;flex-direction:column;gap:5px;font-weight:700;font-size:.85rem;color:var(--muted)}
+.upcard select,.upcard input[type=text]{min-height:46px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:16px;color:var(--ink);font-weight:600}
+.drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:140px;border:2px dashed var(--line);border-radius:12px;background:var(--bg);text-align:center;padding:16px;cursor:pointer;margin-bottom:14px}
+.drop.over{border-color:var(--gold)}.drop b{font-size:1.05rem;color:var(--ink)}.drop span{color:var(--muted);font-size:.9rem}
+.drop input{position:absolute;opacity:0;width:1px;height:1px}
+.bar2{height:10px;border-radius:6px;background:var(--panel-2);overflow:hidden;margin:12px 0 4px}.bar2 i{display:block;height:100%;width:0;background:var(--gold);transition:width .2s}
+.msg{min-height:22px;font-weight:600}.msg.ok{color:#1E8A55}.msg.bad{color:#E24B5B}
+.ulist{width:100%;border-collapse:collapse;font-size:.92rem;background:var(--panel);border-radius:12px;overflow:hidden}
+.ulist th,.ulist td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.ulist th{font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.ulist td .btn{min-height:36px;padding:4px 10px}
+@media(max-width:640px){.frow{grid-template-columns:1fr}}
+</style>
 <section id="pick" aria-live="polite"></section>
 
 <div class="desk">
@@ -194,7 +214,8 @@ button,input,select{font:inherit;color:inherit}
 
 <script>
 {
-const CODE='TACOVER';
+/* Sign-in is checked on the server (Vercel): set STAFF_CODE and ADMIN_CODE in the project's environment variables. */
+let TOKEN='',ROLE='',SLOTS={};
 /* Add a booklet: put its ans/, clean/ and data.js in booklets/<subject>/c<cycle>-y<year>/ and add a line here. */
 const CATALOG=[
   {subject:'Business',cycle:3,year:10,dir:'booklets/business/c3-y10/'}
@@ -210,7 +231,8 @@ const subjBySlug=Object.fromEntries(SUBJECTS.map(n=>[slug(n),n]));
 const books=f=>CATALOG.filter(b=>(!f.s||b.subject===f.s)&&(!f.c||b.cycle===f.c)&&(!f.y||b.year===f.y));
 const plural=(n,w)=>n+' '+w+(n===1?'':'s');
 let user='',B=null,BK=null,p=1,hid=false;
-try{user=sessionStorage.getItem('chUser')||''}catch(e){}
+try{user=localStorage.getItem('chUser')||'';TOKEN=localStorage.getItem('chToken')||'';ROLE=localStorage.getItem('chRole')||''}catch(e){}
+if(!TOKEN)user='';
 
 function parse(){
   const m=location.hash.match(/^#s-([a-z0-9-]+?)(?:-c([1-4]))?(?:-y(\d{1,2}))?(?:-p(\d+))?$/);
@@ -227,7 +249,9 @@ function crumbs(st){
   if(st.y)parts.push(['Year '+st.y,hashFor(st.s,st.c,st.y)]);
   return '<nav class="crumbs" aria-label="Your choices">'+parts.map((x,i)=>i===parts.length-1?'<b>'+esc(x[0])+'</b>':'<button type="button" data-h="'+x[1]+'">'+esc(x[0])+'</button><span>›</span>').join('')+'</nav>';
 }
-function tile(name,n,h,big){
+function waiting(f){let n=0;for(const k in SLOTS){const [sj,c,y]=k.split('|');if(sj===slug(f.s)&&(!f.c||+c===f.c)&&(!f.y||+y===f.y))n+=SLOTS[k]}return n}
+function tile(name,n,h,big,w){
+  if(!n&&w)return '<button type="button" class="tile wait" disabled><span class="nm">'+esc(name)+'</span><span class="st">Uploaded – answers coming</span></button>';
   return '<button type="button" class="tile'+(n?' has':'')+'" '+(n?'data-h="'+h+'"':'disabled')+'><span class="nm">'+esc(name)+'</span><span class="st">'+(n?plural(n,'booklet')+' ready':'No booklet yet')+'</span></button>';
 }
 function renderPick(st){
@@ -235,13 +259,13 @@ function renderPick(st){
   let h='';
   if(!st.s){
     h=crumbs(st)+'<div class="step">Step 1 of 4</div><h2>Which subject are you covering?</h2><p class="lead">Hi '+esc(user)+'. Choose the subject, cycle, year group and lesson, and the class’s booklet opens at that lesson with every answer filled in.</p><div class="grid" id="sg">'+
-      SUBJECTS.map(n=>tile(n,books({s:n}).length,hashFor(n))).join('')+'</div>';
+      SUBJECTS.map(n=>tile(n,books({s:n}).length,hashFor(n),0,waiting({s:n}))).join('')+'</div>';
   }else if(!st.c){
     h=crumbs(st)+'<div class="step">Step 2 of 4</div><h2>'+esc(st.s)+': which cycle?</h2><p class="lead">Check the front of the students’ booklet if you’re not sure.</p><div class="grid big">'+
-      CYCLES.map(c=>tile('Cycle '+c,books({s:st.s,c}).length,hashFor(st.s,c))).join('')+'</div>';
+      CYCLES.map(c=>tile('Cycle '+c,books({s:st.s,c}).length,hashFor(st.s,c),0,waiting({s:st.s,c}))).join('')+'</div>';
   }else{
     h=crumbs(st)+'<div class="step">Step 3 of 4</div><h2>'+esc(st.s)+', Cycle '+st.c+': which year group?</h2><p class="lead">Pick the year group on your cover slip.</p><div class="grid big">'+
-      YEARS.map(y=>tile('Year '+y,books({s:st.s,c:st.c,y}).length,hashFor(st.s,st.c,y))).join('')+'</div>';
+      YEARS.map(y=>tile('Year '+y,books({s:st.s,c:st.c,y}).length,hashFor(st.s,st.c,y),0,waiting({s:st.s,c:st.c,y}))).join('')+'</div>';
   }
   $('#pick').innerHTML=h;window.scrollTo(0,0);
 }
@@ -297,14 +321,74 @@ async function openBook(st){
   $('#jump').innerHTML=B.lessons.map(l=>'<option value="'+l.page+'">'+(l.n?(l.cover?'':'Lesson '+l.n+': '):'')+esc(l.t)+' (p.'+l.page+')</option>').join('');
   show(st.p||1);window.scrollTo(0,0);
 }
+const api=(path,opt={})=>fetch(path,{...opt,headers:{'Content-Type':'application/json',Authorization:'Bearer '+TOKEN,...(opt.headers||{})}}).then(async r=>{const j=await r.json().catch(()=>({}));if(r.status===401){signOut();throw new Error('Please sign in again.')}if(!r.ok)throw new Error(j.error||('Error '+r.status));return j});
+async function loadSlots(){try{const j=await api('/api/uploads');SLOTS=j.slots||{};if(j.role==='admin'){SLOTS={};for(const i of j.items)SLOTS[i.subject+'|'+i.cycle+'|'+i.year]=(SLOTS[i.subject+'|'+i.cycle+'|'+i.year]||0)+1}}catch(e){SLOTS={}}}
+const opts=(arr,lab)=>'<option value="">Choose…</option>'+arr.map(v=>'<option value="'+esc(v)+'">'+esc(lab?lab(v):v)+'</option>').join('');
+const fslug=t=>String(t).normalize('NFKD').replace(/[^\w.-]+/g,'-').replace(/_+/g,'-').replace(/-+/g,'-').replace(/^-|-$/g,'').slice(0,80)||'booklet';
+function renderUpload(){
+  $('#app').classList.add('picking');document.title='Upload a booklet – Cover Lesson Hub';
+  $('#pick').innerHTML='<nav class="crumbs"><button type="button" data-h="">Subjects</button><span>›</span><b>Upload a booklet</b></nav><div class="step">Staff upload</div><h2>Upload a blank booklet</h2><p class="lead">Choose where it belongs and add the PDF. It shows as “Uploaded – answers coming” until the answers are added.</p>'+
+  '<form class="upcard" id="upForm"><div class="frow"><label>Subject<select id="uS" required>'+opts(SUBJECTS)+'</select></label><label>Cycle<select id="uC" required>'+opts(CYCLES,c=>'Cycle '+c)+'</select></label><label>Year group<select id="uY" required>'+opts(YEARS,y=>'Year '+y)+'</select></label></div>'+
+  '<label class="drop" id="drop"><input type="file" id="uF" accept="application/pdf,.pdf" required><b id="dropT">Choose a PDF or drop it here</b><span>Blank student booklet · PDF up to 100 MB</span></label>'+
+  '<button class="btn primary" type="submit" id="uGo">Upload booklet</button><div class="bar2" hidden id="uBar"><i></i></div><div class="msg" id="uMsg" aria-live="polite"></div></form>';
+  window.scrollTo(0,0);
+  const f=$('#uF'),d=$('#drop');
+  const pick=()=>{$('#dropT').textContent=f.files[0]?f.files[0].name+' ('+(f.files[0].size/1048576).toFixed(1)+' MB)':'Choose a PDF or drop it here'};
+  f.addEventListener('change',pick);
+  d.addEventListener('dragover',e=>{e.preventDefault();d.classList.add('over')});d.addEventListener('dragleave',()=>d.classList.remove('over'));
+  d.addEventListener('drop',e=>{e.preventDefault();d.classList.remove('over');if(e.dataTransfer.files.length){f.files=e.dataTransfer.files;pick()}});
+  $('#upForm').addEventListener('submit',async e=>{
+    e.preventDefault();const file=f.files[0],m=$('#uMsg');m.className='msg';
+    if(!file||!/\.pdf$/i.test(file.name)&&file.type!=='application/pdf'){m.className='msg bad';m.textContent='Please choose a PDF file.';return}
+    if(file.size>100*1048576){m.className='msg bad';m.textContent='That file is over 100 MB.';return}
+    const S=$('#uS').value,C=$('#uC').value,Y=$('#uY').value;
+    const now=new Date(),pad=n=>String(n).padStart(2,'0');
+    const stamp=now.getFullYear()+pad(now.getMonth()+1)+pad(now.getDate())+'-'+pad(now.getHours())+pad(now.getMinutes());
+    const path='uploads/'+slug(S)+'/c'+C+'-y'+Y+'/'+stamp+'__'+fslug(user)+'__'+fslug(file.name.replace(/\.pdf$/i,''))+'.pdf';
+    $('#uGo').disabled=true;$('#uBar').hidden=false;m.textContent='Uploading…';
+    try{
+      const {upload}=await import('./vendor/blob-client.js');
+      const go=access=>upload(path,file,{access,handleUploadUrl:'/api/upload',clientPayload:JSON.stringify({token:TOKEN}),contentType:'application/pdf',multipart:file.size>8*1048576,onUploadProgress:p=>{$('#uBar i').style.width=p.percentage+'%'}});
+      try{await go('private')}catch(err){if(/access|public|private/i.test(String(err&&err.message)))await go('public');else throw err}
+      m.className='msg ok';m.textContent='Uploaded – thank you. '+S+', Cycle '+C+', Year '+Y+' now shows “Uploaded – answers coming”.';
+      $('#upForm').reset();pick();$('#uBar i').style.width='0';$('#uBar').hidden=true;await loadSlots();
+    }catch(err){m.className='msg bad';m.textContent='Upload failed: '+(err&&err.message||err)}
+    $('#uGo').disabled=false;
+  });
+}
+async function renderAdmin(){
+  $('#app').classList.add('picking');document.title='Uploads – Cover Lesson Hub';
+  $('#pick').innerHTML='<nav class="crumbs"><button type="button" data-h="">Subjects</button><span>›</span><b>Uploads</b></nav><div class="step">Admin</div><h2>Uploaded booklets</h2><p class="lead">Download a booklet to get its answers added. Delete it once it’s live on the hub.</p><div id="ulist" class="scroll"><p class="lead">Loading…</p></div>';
+  window.scrollTo(0,0);
+  try{
+    const j=await api('/api/uploads');const items=j.items||[];
+    $('#ulist').innerHTML=items.length?'<table class="ulist stack"><thead><tr><th>Subject</th><th>Cycle</th><th>Year</th><th>File</th><th>From</th><th>Uploaded</th><th></th></tr></thead><tbody>'+items.map(i=>'<tr><td>'+esc(subjBySlug[i.subject]||i.subject)+'</td><td>'+i.cycle+'</td><td>'+i.year+'</td><td>'+esc(i.file)+'<br><span class="note">'+(i.size/1048576).toFixed(1)+' MB</span></td><td>'+esc(i.uploader)+'</td><td>'+new Date(i.uploadedAt).toLocaleString('en-GB',{dateStyle:'medium',timeStyle:'short'})+'</td><td><button class="btn" type="button" data-dl="'+esc(i.pathname)+'">Download</button> <button class="btn" type="button" data-del="'+esc(i.pathname)+'">Delete</button></td></tr>').join('')+'</tbody></table>':'<p class="lead">No uploads yet.</p>';
+  }catch(e){$('#ulist').innerHTML='<p class="msg bad">'+esc(e.message)+'</p>'}
+}
+$('#pick').addEventListener('click',async e=>{
+  const dl=e.target.closest('[data-dl]'),dz=e.target.closest('[data-del]');
+  if(dl){dl.disabled=true;try{const r=await fetch('/api/uploads?download='+encodeURIComponent(dl.dataset.dl),{headers:{Authorization:'Bearer '+TOKEN}});if(!r.ok)throw new Error('Download failed');const b=await r.blob();const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=dl.dataset.dl.split('/').pop();document.body.appendChild(a);a.click();a.remove()}catch(err){dl.textContent='Failed'}dl.disabled=false}
+  if(dz){if(dz.dataset.sure!=='1'){dz.dataset.sure='1';dz.textContent='Sure?';return}dz.disabled=true;try{await api('/api/uploads',{method:'DELETE',body:JSON.stringify({pathname:dz.dataset.del})});await loadSlots();renderAdmin()}catch(err){dz.textContent='Failed'}}
+});
 function route(){
   if(!user)return;
+  if(location.hash==='#upload')return renderUpload();
+  if(location.hash==='#uploads')return ROLE==='admin'?renderAdmin():go('#');
   const st=parse();
   if(st.s&&st.c&&st.y&&st.p)openBook(st);else if(st.s&&st.c&&st.y)renderLessons(st);else renderPick(st);
 }
-function start(){$('#gate').style.display='none';$('#app').style.display='block';$('#who').textContent=user;route()}
-$('#loginForm').addEventListener('submit',e=>{e.preventDefault();if($('#code').value.trim().toUpperCase().replace(/\s/g,'')!==CODE){$('#err').textContent='That code isn’t right. Check with the cover manager.';return}user=$('#nm').value.trim()||'Staff';try{sessionStorage.setItem('chUser',user)}catch(e){}start()});
-$('#out').addEventListener('click',()=>{try{sessionStorage.removeItem('chUser')}catch(e){}location.hash='';location.reload()});
+async function start(){$('#gate').style.display='none';$('#app').style.display='block';$('#who').textContent=user;$('#adminBtn').hidden=ROLE!=='admin';route();await loadSlots();if($('#app').classList.contains('picking')&&!/^#upload/.test(location.hash))route()}
+function signOut(){try{['chUser','chToken','chRole'].forEach(k=>localStorage.removeItem(k))}catch(e){}user='';TOKEN='';location.hash='';location.reload()}
+$('#upBtn').addEventListener('click',()=>go('#upload'));$('#adminBtn').addEventListener('click',()=>go('#uploads'));
+$('#loginForm').addEventListener('submit',async e=>{e.preventDefault();$('#err').textContent='';const btn=$('.go');btn.disabled=true;
+  try{const r=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:$('#code').value,name:$('#nm').value.trim()})});
+    const j=await r.json().catch(()=>({}));
+    if(r.status===404||r.status===405){$('#err').textContent='Sign-in only works on the Vercel version of this site.';btn.disabled=false;return}
+    if(!r.ok){$('#err').textContent=r.status===401?'That code isn’t right. Check with the cover manager.':(j.error||'Sign-in failed');btn.disabled=false;return}
+    user=$('#nm').value.trim()||'Staff';TOKEN=j.token;ROLE=j.role;try{localStorage.setItem('chUser',user);localStorage.setItem('chToken',TOKEN);localStorage.setItem('chRole',ROLE)}catch(e){}start()}
+  catch(err){$('#err').textContent='Couldn’t reach the sign-in service. Check your connection.'}
+  btn.disabled=false});
+$('#out').addEventListener('click',signOut);
 $('#change').addEventListener('click',()=>go(hashFor(BK.subject,BK.cycle,BK.year)));
 const toTop=()=>{const r=$('.pcol').getBoundingClientRect();if(r.top<0)window.scrollBy({top:r.top-110})};
 document.querySelectorAll('.prevb').forEach(b=>b.addEventListener('click',()=>{show(p-1);toTop()}));document.querySelectorAll('.nextb').forEach(b=>b.addEventListener('click',()=>{show(p+1);toTop()}));
@@ -313,7 +397,7 @@ $('#jump').addEventListener('change',e=>{show(+e.target.value);window.scrollTo(0
 $('#pnum').addEventListener('change',e=>{const v=parseInt(e.target.value,10);show(isNaN(v)?p:v)});
 $('#hide').addEventListener('click',e=>{hid=!hid;document.body.classList.toggle('hidden',hid);e.target.classList.toggle('on',hid);e.target.textContent=hid?'Show answers':'Hide answers';show(p)});
 document.addEventListener('keydown',e=>{if($('#app').style.display!=='block'||$('#app').classList.contains('picking')||/INPUT|SELECT/.test(e.target.tagName))return;if(e.key==='ArrowRight')show(p+1);if(e.key==='ArrowLeft')show(p-1)});
-window.addEventListener('hashchange',()=>{const st=parse();if(st.s&&st.c&&st.y&&st.p&&BK&&!$('#app').classList.contains('picking')&&BK.subject===st.s&&BK.cycle===st.c&&BK.year===st.y){if(st.p&&st.p!==p)show(st.p)}else route()});
+window.addEventListener('hashchange',()=>{if(/^#uploads?$/.test(location.hash))return route();const st=parse();if(st.s&&st.c&&st.y&&st.p&&BK&&!$('#app').classList.contains('picking')&&BK.subject===st.s&&BK.cycle===st.c&&BK.year===st.y){if(st.p&&st.p!==p)show(st.p)}else route()});
 function curTheme(){const b=document.body.dataset.ch;if(b==='light'||b==='dark')return b;const r=document.documentElement.dataset;if(r.theme==='light'||r.theme==='dark')return r.theme;return matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'}
 function paintTheme(){const t=curTheme();document.querySelectorAll('.themebtn').forEach(b=>b.textContent=t==='dark'?'☀ Light mode':'☾ Dark mode')}
 document.querySelectorAll('.themebtn').forEach(b=>b.addEventListener('click',()=>{const n=curTheme()==='dark'?'light':'dark';document.body.dataset.ch=n;try{localStorage.setItem('chTheme',n)}catch(e){}paintTheme()}));
