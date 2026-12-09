@@ -5,7 +5,7 @@ export default function handler(req, res) {
   res.json({
     staffCode: !!process.env.STAFF_CODE,
     adminCode: !!process.env.ADMIN_CODE,
-    blobStore: !!blobToken(),
+    blobStore: !!(blobToken() || process.env.BLOB_STORE_ID),
     environment: process.env.VERCEL_ENV || null,
     blobVariables: blobVarNames(),
   });

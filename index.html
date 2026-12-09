@@ -347,8 +347,8 @@ function renderUpload(){
     const path='uploads/'+slug(S)+'/c'+C+'-y'+Y+'/'+stamp+'__'+fslug(user)+'__'+fslug(file.name.replace(/\.pdf$/i,''))+'.pdf';
     $('#uGo').disabled=true;$('#uBar').hidden=false;m.textContent='Uploading…';
     try{
-      const {upload}=await import('./vendor/blob-client.js');
-      const go=access=>upload(path,file,{access,handleUploadUrl:'/api/upload',clientPayload:JSON.stringify({token:TOKEN}),contentType:'application/pdf',multipart:file.size>8*1048576,onUploadProgress:p=>{$('#uBar i').style.width=p.percentage+'%'}});
+      const {uploadPresigned:upload}=await import('./vendor/blob-client.js');
+      const go=access=>upload(path,file,{access,handleUploadUrl:'/api/upload',clientPayload:JSON.stringify({token:TOKEN}),contentType:'application/pdf',onUploadProgress:p=>{$('#uBar i').style.width=p.percentage+'%'}});
       try{await go('private')}catch(err){if(/access|public|private/i.test(String(err&&err.message)))await go('public');else throw err}
       m.className='msg ok';m.textContent='Uploaded – thank you. '+S+', Cycle '+C+', Year '+Y+' now shows “Uploaded – answers coming”.';
       $('#upForm').reset();pick();$('#uBar i').style.width='0';$('#uBar').hidden=true;await loadSlots();
@@ -356,7 +356,7 @@ function renderUpload(){
       let why=(err&&err.message||String(err));
       try{const h=await fetch('/api/health').then(r=>r.json());
         if(!h.blobStore)why='the Blob store isn’t connected to this Vercel project (or the site hasn’t been redeployed since connecting it).';
-        else if(/client token/i.test(why)){const t=await fetch('/api/upload',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({type:'blob.generate-client-token',payload:{pathname:path,clientPayload:JSON.stringify({token:TOKEN}),multipart:false}})});const j=await t.json().catch(()=>({}));if(j.error)why=j.error}
+        else if(/client token|presigned/i.test(why)){const t=await fetch('/api/upload',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({type:'blob.generate-presigned-url',payload:{pathname:path,clientPayload:JSON.stringify({token:TOKEN}),multipart:false}})});const j=await t.json().catch(()=>({}));if(j.error)why=j.error}
       }catch(e2){}
       m.className='msg bad';m.textContent='Upload failed: '+why}
     $('#uGo').disabled=false;
