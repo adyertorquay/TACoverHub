@@ -1,5 +1,6 @@
 import { handleUpload } from '@vercel/blob/client';
 import { readToken } from './_auth.js';
+import { blobToken } from './_blob.js';
 
 const PATH = /^uploads\/[a-z0-9-]{1,40}\/c[1-4]-y(7|8|9|10|11|12|13)\/[A-Za-z0-9._-]{1,240}\.pdf$/;
 
@@ -7,6 +8,7 @@ export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'POST only' });
   try {
     const result = await handleUpload({
+      token: blobToken(),
       request: req,
       body: req.body,
       onBeforeGenerateToken: async (pathname, clientPayload) => {
