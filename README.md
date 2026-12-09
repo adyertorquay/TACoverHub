@@ -1,7 +1,7 @@
 # Cover Lesson Hub
 
 Torquay Academy cover-teacher site. Staff sign in and flip through a page-for-page copy of the
-GCSE Business Year 10 Cycle 3 lesson booklet, with every answer written onto the pages in red.
+GCSE Business lesson booklets (Year 9 and Year 10), with every answer written onto the pages in red.
 
 - `index.html` – the site: sign-in, then subject → cycle (1–4) → year group (7–13), then the page viewer
   with 100-minute lesson plans and a hide-answers toggle
