@@ -1,9 +1,5 @@
 {
   "name": "tacoverhub",
   "private": true,
-  "type": "module",
-  "dependencies": {
-    "@vercel/blob": "2.9.0",
-    "pdf-lib": "1.17.1"
-  }
+  "type": "module"
 }

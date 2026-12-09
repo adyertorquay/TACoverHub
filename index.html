@@ -7,7 +7,7 @@
 <title>Cover Lesson Hub</title>
 <meta name="claude:search" content="A Torquay Academy cover-teacher hub in the school's charcoal-and-gold house style: staff sign in, choose the subject, cycle and year group they are covering, and flip through a page-for-page copy of a student lesson booklet with every answer written onto the pages in red handwriting. A side panel gives a 100-minute lesson plan, notes and typed answers, and answers can be hidden for projecting. Also called a teacher answer key, virtual workbook or cover work pack.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&family=Caveat:wght@600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: the school's own staff tools – calm, confident, house style of TA Screens
    IDEA: the marked teacher's copy of the booklet laid on a charcoal desk, Torquay Academy crest above
@@ -96,8 +96,6 @@ button,input,select{font:inherit;color:inherit}
     <span class="vctl"><button class="btn" id="change" type="button">Change lesson</button>
     <select id="jump" aria-label="Go to lesson"></select>
     <button class="btn primary" id="hide" type="button">Hide answers</button></span>
-    <button class="btn upb" id="upBtn" type="button">⬆ Upload booklet</button>
-    <button class="btn upb" id="adminBtn" type="button" hidden>Uploads</button>
     <span class="who" id="who"></span>
     <button class="btn themebtn" type="button" aria-label="Switch light or dark mode"></button>
     <button class="btn" id="out" type="button">Sign out</button>
@@ -148,12 +146,7 @@ button,input,select{font:inherit;color:inherit}
 <style>
 .desk{display:grid;grid-template-columns:minmax(0,760px) minmax(0,340px);gap:28px;justify-content:center;padding:28px max(3vw,12px) 60px;align-items:start}
 .page{position:relative;background:#fff;border-radius:4px;box-shadow:0 2px 4px #0003,0 24px 50px -20px #000a;aspect-ratio:1125/1625;overflow:hidden}
-.page img,.page canvas{display:block;width:100%;height:100%;object-fit:contain}
-.ov{position:absolute;inset:0;pointer-events:none;container-type:inline-size}
-.ov .w{position:absolute;color:#c8102e;font-family:Caveat,"Comic Sans MS",cursive;font-weight:600;line-height:1.08;overflow:hidden;white-space:pre-wrap;overflow-wrap:anywhere}
-.ov .c{position:absolute;border:2.5px solid #c8102e;border-radius:50%}
-.hidden .ov{display:none}
-.draft{font-size:.8rem;font-weight:700;color:var(--gold-2);border:1px solid var(--line);border-radius:6px;padding:4px 8px;margin:4px 0 10px;display:inline-block}
+.page img{display:block;width:100%;height:100%;object-fit:contain}
 .page .tap{position:absolute;top:0;bottom:0;width:22%;border:0;background:none;cursor:pointer}
 .page .l{left:0}.page .r{right:0}
 .sheet{position:sticky;top:96px;max-height:calc(100vh - 120px);overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px 22px 26px;border-top:6px solid var(--gold)}
@@ -179,24 +172,6 @@ button,input,select{font:inherit;color:inherit}
 @media(max-width:900px){.desk{grid-template-columns:minmax(0,760px);gap:18px}.sheet{position:static;max-height:none}.brand .tagline{display:none}.bar select{max-width:none;flex:1 1 100%;order:5}}
 @media(max-width:520px){.brand{flex:1 1 100%}.brand h1{font-size:1.1rem}.brand .logo{height:36px}}
 </style>
-<style>
-#app:not(.picking) .upb{display:none}
-.tile.wait{border-top:5px solid var(--slate);opacity:.8}.tile.wait .st{color:var(--gold-2)}
-.upcard{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px;max-width:720px;border-top:6px solid var(--gold)}
-.frow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:14px}
-.upcard label{display:flex;flex-direction:column;gap:5px;font-weight:700;font-size:.85rem;color:var(--muted)}
-.upcard select,.upcard input[type=text]{min-height:46px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:16px;color:var(--ink);font-weight:600}
-.drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:140px;border:2px dashed var(--line);border-radius:12px;background:var(--bg);text-align:center;padding:16px;cursor:pointer;margin-bottom:14px}
-.drop.over{border-color:var(--gold)}.drop b{font-size:1.05rem;color:var(--ink)}.drop span{color:var(--muted);font-size:.9rem}
-.drop input{position:absolute;opacity:0;width:1px;height:1px}
-.bar2{height:10px;border-radius:6px;background:var(--panel-2);overflow:hidden;margin:12px 0 4px}.bar2 i{display:block;height:100%;width:0;background:var(--gold);transition:width .2s}
-.msg{min-height:22px;font-weight:600}.msg.ok{color:#1E8A55}.msg.bad{color:#E24B5B}
-.ulist{width:100%;border-collapse:collapse;font-size:.92rem;background:var(--panel);border-radius:12px;overflow:hidden}
-.ulist th,.ulist td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
-.ulist th{font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
-.ulist td .btn{min-height:36px;padding:4px 10px}
-@media(max-width:640px){.frow{grid-template-columns:1fr}}
-</style>
 <section id="pick" aria-live="polite"></section>
 
 <div class="desk">
@@ -206,7 +181,7 @@ button,input,select{font:inherit;color:inherit}
       <span class="pg">Page <input id="pnum" inputmode="numeric" aria-label="Page number"> of <span id="ptot"></span></span>
       <button class="btn nextb" type="button">Next ›</button>
     </nav>
-    <div class="page" id="page"><img id="img" alt=""><canvas id="cv" hidden></canvas><div class="ov" id="ov" hidden></div><button class="tap l" id="tapL" type="button" aria-label="Previous page"></button><button class="tap r" id="tapR" type="button" aria-label="Next page"></button></div>
+    <div class="page" id="page"><img id="img" alt=""><button class="tap l" id="tapL" type="button" aria-label="Previous page"></button><button class="tap r" id="tapR" type="button" aria-label="Next page"></button></div>
     <nav class="pnav" aria-label="Page navigation">
       <button class="btn prevb" type="button">‹ Previous</button>
       <span class="pg pcur"></span>
@@ -219,8 +194,8 @@ button,input,select{font:inherit;color:inherit}
 
 <script>
 {
-/* Sign-in is checked on the server (Vercel): set STAFF_CODE and ADMIN_CODE in the project's environment variables. */
-let TOKEN='',ROLE='',SLOTS={};
+/* The sign-in code is checked on the server (api/login.js): set STAFF_CODE in Vercel's environment variables. */
+let TOKEN='';
 /* Add a booklet: put its ans/, clean/ and data.js in booklets/<subject>/c<cycle>-y<year>/ and add a line here. */
 const CATALOG=[
   {subject:'Business',cycle:3,year:10,dir:'booklets/business/c3-y10/'}
@@ -233,12 +208,10 @@ const $=s=>document.querySelector(s);
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const slug=t=>t.toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const subjBySlug=Object.fromEntries(SUBJECTS.map(n=>[slug(n),n]));
-let ITEMS=[];
-const dynBooks=()=>ITEMS.filter(i=>i.status==='ready'&&subjBySlug[i.subject]).map(i=>({subject:subjBySlug[i.subject],cycle:i.cycle,year:i.year,pdf:i.pathname}));
-const books=f=>{const st=CATALOG.filter(b=>(!f.s||b.subject===f.s)&&(!f.c||b.cycle===f.c)&&(!f.y||b.year===f.y));const seen=new Set(CATALOG.map(b=>b.subject+'|'+b.cycle+'|'+b.year));return st.concat(dynBooks().filter(b=>!seen.has(b.subject+'|'+b.cycle+'|'+b.year)&&(!f.s||b.subject===f.s)&&(!f.c||b.cycle===f.c)&&(!f.y||b.year===f.y)))};
+const books=f=>CATALOG.filter(b=>(!f.s||b.subject===f.s)&&(!f.c||b.cycle===f.c)&&(!f.y||b.year===f.y));
 const plural=(n,w)=>n+' '+w+(n===1?'':'s');
 let user='',B=null,BK=null,p=1,hid=false;
-try{user=localStorage.getItem('chUser')||'';TOKEN=localStorage.getItem('chToken')||'';ROLE=localStorage.getItem('chRole')||''}catch(e){}
+try{user=localStorage.getItem('chUser')||'';TOKEN=localStorage.getItem('chToken')||''}catch(e){}
 if(!TOKEN)user='';
 
 function parse(){
@@ -256,9 +229,7 @@ function crumbs(st){
   if(st.y)parts.push(['Year '+st.y,hashFor(st.s,st.c,st.y)]);
   return '<nav class="crumbs" aria-label="Your choices">'+parts.map((x,i)=>i===parts.length-1?'<b>'+esc(x[0])+'</b>':'<button type="button" data-h="'+x[1]+'">'+esc(x[0])+'</button><span>›</span>').join('')+'</nav>';
 }
-function waiting(f){let n=0;for(const k in SLOTS){const [sj,c,y]=k.split('|');if(sj===slug(f.s)&&(!f.c||+c===f.c)&&(!f.y||+y===f.y))n+=SLOTS[k]}return n}
-function tile(name,n,h,big,w){
-  if(!n&&w)return '<button type="button" class="tile wait" disabled><span class="nm">'+esc(name)+'</span><span class="st">Uploaded – answers being added</span></button>';
+function tile(name,n,h,big){
   return '<button type="button" class="tile'+(n?' has':'')+'" '+(n?'data-h="'+h+'"':'disabled')+'><span class="nm">'+esc(name)+'</span><span class="st">'+(n?plural(n,'booklet')+' ready':'No booklet yet')+'</span></button>';
 }
 function renderPick(st){
@@ -266,13 +237,13 @@ function renderPick(st){
   let h='';
   if(!st.s){
     h=crumbs(st)+'<div class="step">Step 1 of 4</div><h2>Which subject are you covering?</h2><p class="lead">Hi '+esc(user)+'. Choose the subject, cycle, year group and lesson, and the class’s booklet opens at that lesson with every answer filled in.</p><div class="grid" id="sg">'+
-      SUBJECTS.map(n=>tile(n,books({s:n}).length,hashFor(n),0,waiting({s:n}))).join('')+'</div>';
+      SUBJECTS.map(n=>tile(n,books({s:n}).length,hashFor(n))).join('')+'</div>';
   }else if(!st.c){
     h=crumbs(st)+'<div class="step">Step 2 of 4</div><h2>'+esc(st.s)+': which cycle?</h2><p class="lead">Check the front of the students’ booklet if you’re not sure.</p><div class="grid big">'+
-      CYCLES.map(c=>tile('Cycle '+c,books({s:st.s,c}).length,hashFor(st.s,c),0,waiting({s:st.s,c}))).join('')+'</div>';
+      CYCLES.map(c=>tile('Cycle '+c,books({s:st.s,c}).length,hashFor(st.s,c))).join('')+'</div>';
   }else{
     h=crumbs(st)+'<div class="step">Step 3 of 4</div><h2>'+esc(st.s)+', Cycle '+st.c+': which year group?</h2><p class="lead">Pick the year group on your cover slip.</p><div class="grid big">'+
-      YEARS.map(y=>tile('Year '+y,books({s:st.s,c:st.c,y}).length,hashFor(st.s,st.c,y),0,waiting({s:st.s,c:st.c,y}))).join('')+'</div>';
+      YEARS.map(y=>tile('Year '+y,books({s:st.s,c:st.c,y}).length,hashFor(st.s,st.c,y))).join('')+'</div>';
   }
   $('#pick').innerHTML=h;window.scrollTo(0,0);
 }
@@ -293,22 +264,7 @@ async function renderLessons(st){
 }
 $('#pick').addEventListener('click',e=>{const b=e.target.closest('[data-h]');if(b)go(b.dataset.h||'#')});
 
-let PDFJS=null;
-async function loadPdfBook(bk){
-  const st=await api('/api/uploads?file='+encodeURIComponent(bk.pdf.replace(/\.pdf$/,'.answers.json')));
-  if(!PDFJS){PDFJS=await import('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.4.168/pdf.min.mjs');PDFJS.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.4.168/pdf.worker.min.mjs'}
-  const r=await fetch('/api/uploads?file='+encodeURIComponent(bk.pdf),{headers:{Authorization:'Bearer '+TOKEN}});if(!r.ok)throw new Error('pdf');
-  const doc=await PDFJS.getDocument({data:new Uint8Array(await r.arrayBuffer())}).promise;
-  const lessons=(st.lessons||[]).filter(l=>l.page>=1&&l.page<=st.total).sort((a,b)=>a.page-b.page);
-  const nice=(t)=>esc(t).replace(/\n/g,'<br>');
-  const answers={};
-  for(const k in st.pages){const list=st.pages[k]||[];if(list.length)answers[k]=[{h:'Answers',note:'',qs:list.map(x=>[esc(x.q),nice(x.a)])}]}
-  B={title:st.title||(bk.subject+' · Year '+bk.year+' · Cycle '+bk.cycle),topic:'Draft answers added automatically – check with the subject teacher',pages:st.total,
-     lessons:lessons.length?[{n:'',t:'Front of booklet',page:1}].concat(lessons):[{n:'1',t:'Whole booklet',page:1}],answers,overlay:st.pages,pdf:doc,auto:true};
-  BK=bk;
-}
 function loadBook(bk){
-  if(bk.pdf)return BK===bk&&B?Promise.resolve():loadPdfBook(bk);
   return new Promise((res,rej)=>{
     if(BK===bk&&B)return res();
     const sc=document.createElement('script');sc.src=bk.dir+'data.js';
@@ -316,32 +272,14 @@ function loadBook(bk){
   });
 }
 const src=(n,h=hid)=>BK.dir+(h?'clean/c-':'ans/a-')+String(n).padStart(2,'0')+'.jpg';
-let drawSeq=0;
-async function drawPdf(n){
-  const my=++drawSeq;$('#img').hidden=true;const cv=$('#cv'),ov=$('#ov');cv.hidden=false;ov.hidden=false;
-  const pg=await B.pdf.getPage(n);if(my!==drawSeq)return;
-  const vp1=pg.getViewport({scale:1});$('#page').style.aspectRatio=vp1.width+'/'+vp1.height;
-  const scale=Math.min(3,(Math.max(800,$('#page').clientWidth)*(window.devicePixelRatio||1))/vp1.width);
-  const vp=pg.getViewport({scale});cv.width=Math.round(vp.width);cv.height=Math.round(vp.height);
-  await pg.render({canvasContext:cv.getContext('2d'),viewport:vp}).promise;if(my!==drawSeq)return;
-  ov.innerHTML=(B.overlay[n]||[]).filter(x=>x.box&&x.kind!=='panel').map((x,i)=>{const [a,b,c,d]=x.box;const pos='left:'+(a*100)+'%;top:'+(b*100)+'%;width:'+((c-a)*100)+'%;height:'+((d-b)*100)+'%';
-    return x.kind==='circle'?'<div class="c" style="'+pos+';margin:-0.6% -1.2%;padding:0.6% 1.2%"></div>':'<div class="w" data-i="'+i+'" style="'+pos+'">'+esc(x.a)+'</div>'}).join('');
-  fitWriting();
-}
-function fitWriting(){
-  const W=$('#ov').clientWidth;if(!W)return;
-  document.querySelectorAll('#ov .w').forEach(el=>{let px=Math.max(9,W*0.03);el.style.fontSize=px+'px';
-    while((el.scrollHeight>el.clientHeight+1||el.scrollWidth>el.clientWidth+1)&&px>Math.max(7,W*0.011)){px-=0.5;el.style.fontSize=px+'px'}});
-}
-try{new ResizeObserver(()=>fitWriting()).observe(document.getElementById('page'))}catch(e){}
 function lessonAt(n){let cur=null;for(const l of B.lessons)if(l.n&&l.page<=n)cur=l;return cur}
 function show(n){
   const T=B.pages;p=Math.min(T,Math.max(1,n));
-  if(BK.pdf)drawPdf(p);else{$('#img').hidden=false;$('#cv').hidden=true;$('#ov').hidden=true;$('#page').style.aspectRatio='';$('#img').src=src(p);$('#img').alt='Booklet page '+p}$('#pnum').value=p;$('.pcur').textContent='Page '+p+' of '+T;document.querySelectorAll('.prevb').forEach(b=>b.disabled=p<=1);document.querySelectorAll('.nextb').forEach(b=>b.disabled=p>=T);
+  $('#img').src=src(p);$('#img').alt='Booklet page '+p;$('#pnum').value=p;$('.pcur').textContent='Page '+p+' of '+T;document.querySelectorAll('.prevb').forEach(b=>b.disabled=p<=1);document.querySelectorAll('.nextb').forEach(b=>b.disabled=p>=T);
   const l=lessonAt(p);
   const opt=B.lessons.slice().reverse().find(x=>x.page<=p);$('#jump').value=String(opt?opt.page:1);
   const items=B.answers[p]||[];
-  let h='<h1>Page '+p+'</h1><div class="sub">'+esc(B.title)+(l&&l.n?' · '+(l.cover?'':'Lesson '+esc(l.n)+': ')+esc(l.t):'')+'</div>'+(B.auto?'<div class="draft">Draft answers added automatically – check with the subject teacher</div>':'');
+  let h='<h1>Page '+p+'</h1><div class="sub">'+esc(B.title)+(l?' · '+(l.cover?'':'Lesson '+l.n+': ')+l.t:'')+'</div>';
   if(l&&l.page===p){h+='<div class="plan"><b>Your 100-minute plan</b>'+(l.cover?PLANC:PLAN).map(r=>'<div><span>'+r[0]+' min</span><span>'+r[1]+'</span></div>').join('')+'</div>'}
   const notes=items.filter(s=>!s.qs.length),typed=items.filter(s=>s.qs.length);
   for(const s of notes)h+='<h2>'+s.h+'</h2><p class="note">'+s.note+'</p>';
@@ -350,7 +288,7 @@ function show(n){
   $('#sheet').innerHTML=h;$('#sheet').scrollTop=0;
   const want=hashFor(BK.subject,BK.cycle,BK.year,p);
   if(location.hash!==want)history.replaceState(null,'',want);
-  if(!BK.pdf)[p+1,p-1].forEach(k=>{if(k>=1&&k<=T){const i=new Image();i.src=src(k)}});
+  [p+1,p-1].forEach(k=>{if(k>=1&&k<=T){const i=new Image();i.src=src(k)}});
 }
 async function openBook(st){
   const bk=books(st)[0];
@@ -361,92 +299,20 @@ async function openBook(st){
   $('#jump').innerHTML=B.lessons.map(l=>'<option value="'+l.page+'">'+(l.n?(l.cover?'':'Lesson '+l.n+': '):'')+esc(l.t)+' (p.'+l.page+')</option>').join('');
   show(st.p||1);window.scrollTo(0,0);
 }
-const api=(path,opt={})=>fetch(path,{...opt,headers:{'Content-Type':'application/json',Authorization:'Bearer '+TOKEN,...(opt.headers||{})}}).then(async r=>{const j=await r.json().catch(()=>({}));if(r.status===401){signOut();throw new Error('Please sign in again.')}if(!r.ok)throw new Error(j.error||('Error '+r.status));return j});
-async function loadSlots(){try{const j=await api('/api/uploads');ITEMS=j.items||[];SLOTS={};for(const i of ITEMS){if(i.status==='ready')continue;const k=i.subject+'|'+i.cycle+'|'+i.year;SLOTS[k]=(SLOTS[k]||0)+1}}catch(e){ITEMS=[];SLOTS={}}}
-const opts=(arr,lab)=>'<option value="">Choose…</option>'+arr.map(v=>'<option value="'+esc(v)+'">'+esc(lab?lab(v):v)+'</option>').join('');
-const fslug=t=>String(t).normalize('NFKD').replace(/[^\w.-]+/g,'-').replace(/_+/g,'-').replace(/-+/g,'-').replace(/^-|-$/g,'').slice(0,80)||'booklet';
-function renderUpload(){
-  $('#app').classList.add('picking');document.title='Upload a booklet – Cover Lesson Hub';
-  $('#pick').innerHTML='<nav class="crumbs"><button type="button" data-h="">Subjects</button><span>›</span><b>Upload a booklet</b></nav><div class="step">Staff upload</div><h2>Upload a blank booklet</h2><p class="lead">Choose where it belongs and add the PDF. It shows as “Uploaded – answers coming” until the answers are added.</p>'+
-  '<form class="upcard" id="upForm"><div class="frow"><label>Subject<select id="uS" required>'+opts(SUBJECTS)+'</select></label><label>Cycle<select id="uC" required>'+opts(CYCLES,c=>'Cycle '+c)+'</select></label><label>Year group<select id="uY" required>'+opts(YEARS,y=>'Year '+y)+'</select></label></div>'+
-  '<label class="drop" id="drop"><input type="file" id="uF" accept="application/pdf,.pdf" required><b id="dropT">Choose a PDF or drop it here</b><span>Blank student booklet · PDF up to 100 MB</span></label>'+
-  '<button class="btn primary" type="submit" id="uGo">Upload booklet</button><div class="bar2" hidden id="uBar"><i></i></div><div class="msg" id="uMsg" aria-live="polite"></div></form>';
-  window.scrollTo(0,0);
-  const f=$('#uF'),d=$('#drop');
-  const pick=()=>{$('#dropT').textContent=f.files[0]?f.files[0].name+' ('+(f.files[0].size/1048576).toFixed(1)+' MB)':'Choose a PDF or drop it here'};
-  f.addEventListener('change',pick);
-  d.addEventListener('dragover',e=>{e.preventDefault();d.classList.add('over')});d.addEventListener('dragleave',()=>d.classList.remove('over'));
-  d.addEventListener('drop',e=>{e.preventDefault();d.classList.remove('over');if(e.dataTransfer.files.length){f.files=e.dataTransfer.files;pick()}});
-  $('#upForm').addEventListener('submit',async e=>{
-    e.preventDefault();const file=f.files[0],m=$('#uMsg');m.className='msg';
-    if(!file||!/\.pdf$/i.test(file.name)&&file.type!=='application/pdf'){m.className='msg bad';m.textContent='Please choose a PDF file.';return}
-    if(file.size>100*1048576){m.className='msg bad';m.textContent='That file is over 100 MB.';return}
-    const S=$('#uS').value,C=$('#uC').value,Y=$('#uY').value;
-    const now=new Date(),pad=n=>String(n).padStart(2,'0');
-    const stamp=now.getFullYear()+pad(now.getMonth()+1)+pad(now.getDate())+'-'+pad(now.getHours())+pad(now.getMinutes());
-    const path='uploads/'+slug(S)+'/c'+C+'-y'+Y+'/'+stamp+'__'+fslug(user)+'__'+fslug(file.name.replace(/\.pdf$/i,''))+'.pdf';
-    $('#uGo').disabled=true;$('#uBar').hidden=false;m.textContent='Uploading…';
-    try{
-      const {uploadPresigned:upload}=await import('./vendor/blob-client.js');
-      const go=access=>upload(path,file,{access,handleUploadUrl:'/api/upload',clientPayload:JSON.stringify({token:TOKEN}),contentType:'application/pdf',onUploadProgress:p=>{$('#uBar i').style.width=p.percentage+'%'}});
-      try{await go('private')}catch(err){if(/access|public|private/i.test(String(err&&err.message)))await go('public');else throw err}
-      $('#upForm').reset();pick();$('#uBar i').style.width='0';await loadSlots();
-      m.className='msg ok';m.textContent='Uploaded. Now adding answers – keep this page open…';
-      const ok=await addAnswers(path,(d,t)=>{$('#uBar i').style.width=Math.round(100*d/t)+'%';m.textContent='Uploaded. Adding answers: '+d+' of '+t+' pages done – keep this page open…'});
-      $('#uBar').hidden=true;await loadSlots();
-      if(ok){m.className='msg ok';m.textContent='Done – '+S+', Cycle '+C+', Year '+Y+' is now live on the hub with answers added.'}
-      else{m.className='msg bad';m.textContent='The booklet is uploaded, but the answers stopped part-way ('+(window.__answerErr||'unknown error')+'). An admin can finish them from the Uploads page.'}
-    }catch(err){
-      let why=(err&&err.message||String(err));
-      try{const h=await fetch('/api/health').then(r=>r.json());
-        if(!h.blobStore)why='the Blob store isn’t connected to this Vercel project (or the site hasn’t been redeployed since connecting it).';
-        else if(/client token|presigned/i.test(why)){const t=await fetch('/api/upload',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({type:'blob.generate-presigned-url',payload:{pathname:path,clientPayload:JSON.stringify({token:TOKEN}),multipart:false}})});const j=await t.json().catch(()=>({}));if(j.error)why=j.error}
-      }catch(e2){}
-      m.className='msg bad';m.textContent='Upload failed: '+why}
-    $('#uGo').disabled=false;
-  });
-}
-async function addAnswers(pathname,progress){
-  for(let tries=0;tries<400;){
-    try{const j=await api('/api/answer',{method:'POST',body:JSON.stringify({pathname})});progress(j.done,j.total);if(j.status==='done')return true;tries=0}
-    catch(e){window.__answerErr=e.message;if(++tries>=3)return false;await new Promise(r=>setTimeout(r,4000))}
-  }
-  return false;
-}
-async function renderAdmin(){
-  $('#app').classList.add('picking');document.title='Uploads – Cover Lesson Hub';
-  $('#pick').innerHTML='<nav class="crumbs"><button type="button" data-h="">Subjects</button><span>›</span><b>Uploads</b></nav><div class="step">Admin</div><h2>Uploaded booklets</h2><p class="lead">Answers are added automatically after each upload. If that stopped part-way, press Finish answers. Deleting an upload removes it from the hub.</p><div id="ulist" class="scroll"><p class="lead">Loading…</p></div>';
-  window.scrollTo(0,0);
-  try{
-    const j=await api('/api/uploads');const items=j.items||[];
-    $('#ulist').innerHTML=items.length?'<table class="ulist stack"><thead><tr><th>Subject</th><th>Cycle</th><th>Year</th><th>File</th><th>From</th><th>Uploaded</th><th>Status</th><th></th></tr></thead><tbody>'+items.map(i=>'<tr><td>'+esc(subjBySlug[i.subject]||i.subject)+'</td><td>'+i.cycle+'</td><td>'+i.year+'</td><td>'+esc(i.file)+'<br><span class="note">'+(i.size/1048576).toFixed(1)+' MB</span></td><td>'+esc(i.uploader)+'</td><td>'+new Date(i.uploadedAt).toLocaleString('en-GB',{dateStyle:'medium',timeStyle:'short'})+'</td><td>'+({ready:'Live with answers',working:'Answers part-done',waiting:'No answers yet'}[i.status]||'')+'</td><td>'+(i.status!=='ready'?'<button class="btn primary" type="button" data-ans="'+esc(i.pathname)+'">'+(i.status==='working'?'Finish answers':'Add answers')+'</button> ':'')+'<button class="btn" type="button" data-dl="'+esc(i.pathname)+'">Download</button> <button class="btn" type="button" data-del="'+esc(i.pathname)+'">Delete</button></td></tr>').join('')+'</tbody></table>':'<p class="lead">No uploads yet.</p>';
-  }catch(e){$('#ulist').innerHTML='<p class="msg bad">'+esc(e.message)+'</p>'}
-}
-$('#pick').addEventListener('click',async e=>{
-  const dl=e.target.closest('[data-dl]'),dz=e.target.closest('[data-del]'),da=e.target.closest('[data-ans]');
-  if(da){da.disabled=true;const ok=await addAnswers(da.dataset.ans,(d,t)=>{da.textContent=d+' / '+t+' pages'});da.textContent=ok?'Done':'Stopped – try again';await loadSlots();if(ok)renderAdmin();else da.disabled=false;return}
-  if(dl){dl.disabled=true;try{const r=await fetch('/api/uploads?download='+encodeURIComponent(dl.dataset.dl),{headers:{Authorization:'Bearer '+TOKEN}});if(!r.ok)throw new Error('Download failed');const b=await r.blob();const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=dl.dataset.dl.split('/').pop();document.body.appendChild(a);a.click();a.remove()}catch(err){dl.textContent='Failed'}dl.disabled=false}
-  if(dz){if(dz.dataset.sure!=='1'){dz.dataset.sure='1';dz.textContent='Sure?';return}dz.disabled=true;try{await api('/api/uploads',{method:'DELETE',body:JSON.stringify({pathname:dz.dataset.del})});await loadSlots();renderAdmin()}catch(err){dz.textContent='Failed'}}
-});
 function route(){
   if(!user)return;
-  if(location.hash==='#upload')return renderUpload();
-  if(location.hash==='#uploads')return ROLE==='admin'?renderAdmin():go('#');
   const st=parse();
   if(st.s&&st.c&&st.y&&st.p)openBook(st);else if(st.s&&st.c&&st.y)renderLessons(st);else renderPick(st);
 }
-async function start(){$('#gate').style.display='none';$('#app').style.display='block';$('#who').textContent=user;$('#adminBtn').hidden=ROLE!=='admin';route();await loadSlots();if($('#app').classList.contains('picking')&&!/^#upload/.test(location.hash))route()}
-function signOut(){try{['chUser','chToken','chRole'].forEach(k=>localStorage.removeItem(k))}catch(e){}user='';TOKEN='';location.hash='';location.reload()}
-$('#upBtn').addEventListener('click',()=>go('#upload'));$('#adminBtn').addEventListener('click',()=>go('#uploads'));
+function start(){$('#gate').style.display='none';$('#app').style.display='block';$('#who').textContent=user;route()}
 $('#loginForm').addEventListener('submit',async e=>{e.preventDefault();$('#err').textContent='';const btn=$('.go');btn.disabled=true;
   try{const r=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:$('#code').value,name:$('#nm').value.trim()})});
     const j=await r.json().catch(()=>({}));
-    if(r.status===404||r.status===405){$('#err').textContent='Sign-in only works on the Vercel version of this site.';btn.disabled=false;return}
     if(!r.ok){$('#err').textContent=r.status===401?'That code isn’t right. Check with the cover manager.':(j.error||'Sign-in failed');btn.disabled=false;return}
-    user=$('#nm').value.trim()||'Staff';TOKEN=j.token;ROLE=j.role;try{localStorage.setItem('chUser',user);localStorage.setItem('chToken',TOKEN);localStorage.setItem('chRole',ROLE)}catch(e){}start()}
+    user=$('#nm').value.trim()||'Staff';TOKEN=j.token;try{localStorage.setItem('chUser',user);localStorage.setItem('chToken',TOKEN)}catch(e){}start()}
   catch(err){$('#err').textContent='Couldn’t reach the sign-in service. Check your connection.'}
   btn.disabled=false});
-$('#out').addEventListener('click',signOut);
+$('#out').addEventListener('click',()=>{try{localStorage.removeItem('chUser');localStorage.removeItem('chToken')}catch(e){}location.hash='';location.reload()});
 $('#change').addEventListener('click',()=>go(hashFor(BK.subject,BK.cycle,BK.year)));
 const toTop=()=>{const r=$('.pcol').getBoundingClientRect();if(r.top<0)window.scrollBy({top:r.top-110})};
 document.querySelectorAll('.prevb').forEach(b=>b.addEventListener('click',()=>{show(p-1);toTop()}));document.querySelectorAll('.nextb').forEach(b=>b.addEventListener('click',()=>{show(p+1);toTop()}));
@@ -455,7 +321,7 @@ $('#jump').addEventListener('change',e=>{show(+e.target.value);window.scrollTo(0
 $('#pnum').addEventListener('change',e=>{const v=parseInt(e.target.value,10);show(isNaN(v)?p:v)});
 $('#hide').addEventListener('click',e=>{hid=!hid;document.body.classList.toggle('hidden',hid);e.target.classList.toggle('on',hid);e.target.textContent=hid?'Show answers':'Hide answers';show(p)});
 document.addEventListener('keydown',e=>{if($('#app').style.display!=='block'||$('#app').classList.contains('picking')||/INPUT|SELECT/.test(e.target.tagName))return;if(e.key==='ArrowRight')show(p+1);if(e.key==='ArrowLeft')show(p-1)});
-window.addEventListener('hashchange',()=>{if(/^#uploads?$/.test(location.hash))return route();const st=parse();if(st.s&&st.c&&st.y&&st.p&&BK&&!$('#app').classList.contains('picking')&&BK.subject===st.s&&BK.cycle===st.c&&BK.year===st.y){if(st.p&&st.p!==p)show(st.p)}else route()});
+window.addEventListener('hashchange',()=>{const st=parse();if(st.s&&st.c&&st.y&&st.p&&BK&&!$('#app').classList.contains('picking')&&BK.subject===st.s&&BK.cycle===st.c&&BK.year===st.y){if(st.p&&st.p!==p)show(st.p)}else route()});
 function curTheme(){const b=document.body.dataset.ch;if(b==='light'||b==='dark')return b;const r=document.documentElement.dataset;if(r.theme==='light'||r.theme==='dark')return r.theme;return matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'}
 function paintTheme(){const t=curTheme();document.querySelectorAll('.themebtn').forEach(b=>b.textContent=t==='dark'?'☀ Light mode':'☾ Dark mode')}
 document.querySelectorAll('.themebtn').forEach(b=>b.addEventListener('click',()=>{const n=curTheme()==='dark'?'light':'dark';document.body.dataset.ch=n;try{localStorage.setItem('chTheme',n)}catch(e){}paintTheme()}));
