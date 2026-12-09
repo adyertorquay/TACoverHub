@@ -1,0 +1,5 @@
+{
+  "functions": {
+    "api/answer.js": { "maxDuration": 60 }
+  }
+}

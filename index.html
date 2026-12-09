@@ -7,7 +7,7 @@
 <title>Cover Lesson Hub</title>
 <meta name="claude:search" content="A Torquay Academy cover-teacher hub in the school's charcoal-and-gold house style: staff sign in, choose the subject, cycle and year group they are covering, and flip through a page-for-page copy of a student lesson booklet with every answer written onto the pages in red handwriting. A side panel gives a 100-minute lesson plan, notes and typed answers, and answers can be hidden for projecting. Also called a teacher answer key, virtual workbook or cover work pack.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&family=Caveat:wght@600&display=swap" rel="stylesheet">
 <style>
 /* VOICE: the school's own staff tools – calm, confident, house style of TA Screens
    IDEA: the marked teacher's copy of the booklet laid on a charcoal desk, Torquay Academy crest above
@@ -148,7 +148,12 @@ button,input,select{font:inherit;color:inherit}
 <style>
 .desk{display:grid;grid-template-columns:minmax(0,760px) minmax(0,340px);gap:28px;justify-content:center;padding:28px max(3vw,12px) 60px;align-items:start}
 .page{position:relative;background:#fff;border-radius:4px;box-shadow:0 2px 4px #0003,0 24px 50px -20px #000a;aspect-ratio:1125/1625;overflow:hidden}
-.page img{display:block;width:100%;height:100%;object-fit:contain}
+.page img,.page canvas{display:block;width:100%;height:100%;object-fit:contain}
+.ov{position:absolute;inset:0;pointer-events:none;container-type:inline-size}
+.ov .w{position:absolute;color:#c8102e;font-family:Caveat,"Comic Sans MS",cursive;font-weight:600;line-height:1.08;overflow:hidden;white-space:pre-wrap;overflow-wrap:anywhere}
+.ov .c{position:absolute;border:2.5px solid #c8102e;border-radius:50%}
+.hidden .ov{display:none}
+.draft{font-size:.8rem;font-weight:700;color:var(--gold-2);border:1px solid var(--line);border-radius:6px;padding:4px 8px;margin:4px 0 10px;display:inline-block}
 .page .tap{position:absolute;top:0;bottom:0;width:22%;border:0;background:none;cursor:pointer}
 .page .l{left:0}.page .r{right:0}
 .sheet{position:sticky;top:96px;max-height:calc(100vh - 120px);overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px 22px 26px;border-top:6px solid var(--gold)}
@@ -201,7 +206,7 @@ button,input,select{font:inherit;color:inherit}
       <span class="pg">Page <input id="pnum" inputmode="numeric" aria-label="Page number"> of <span id="ptot"></span></span>
       <button class="btn nextb" type="button">Next ›</button>
     </nav>
-    <div class="page" id="page"><img id="img" alt=""><button class="tap l" id="tapL" type="button" aria-label="Previous page"></button><button class="tap r" id="tapR" type="button" aria-label="Next page"></button></div>
+    <div class="page" id="page"><img id="img" alt=""><canvas id="cv" hidden></canvas><div class="ov" id="ov" hidden></div><button class="tap l" id="tapL" type="button" aria-label="Previous page"></button><button class="tap r" id="tapR" type="button" aria-label="Next page"></button></div>
     <nav class="pnav" aria-label="Page navigation">
       <button class="btn prevb" type="button">‹ Previous</button>
       <span class="pg pcur"></span>
@@ -228,7 +233,9 @@ const $=s=>document.querySelector(s);
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const slug=t=>t.toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const subjBySlug=Object.fromEntries(SUBJECTS.map(n=>[slug(n),n]));
-const books=f=>CATALOG.filter(b=>(!f.s||b.subject===f.s)&&(!f.c||b.cycle===f.c)&&(!f.y||b.year===f.y));
+let ITEMS=[];
+const dynBooks=()=>ITEMS.filter(i=>i.status==='ready'&&subjBySlug[i.subject]).map(i=>({subject:subjBySlug[i.subject],cycle:i.cycle,year:i.year,pdf:i.pathname}));
+const books=f=>{const st=CATALOG.filter(b=>(!f.s||b.subject===f.s)&&(!f.c||b.cycle===f.c)&&(!f.y||b.year===f.y));const seen=new Set(CATALOG.map(b=>b.subject+'|'+b.cycle+'|'+b.year));return st.concat(dynBooks().filter(b=>!seen.has(b.subject+'|'+b.cycle+'|'+b.year)&&(!f.s||b.subject===f.s)&&(!f.c||b.cycle===f.c)&&(!f.y||b.year===f.y)))};
 const plural=(n,w)=>n+' '+w+(n===1?'':'s');
 let user='',B=null,BK=null,p=1,hid=false;
 try{user=localStorage.getItem('chUser')||'';TOKEN=localStorage.getItem('chToken')||'';ROLE=localStorage.getItem('chRole')||''}catch(e){}
@@ -251,7 +258,7 @@ function crumbs(st){
 }
 function waiting(f){let n=0;for(const k in SLOTS){const [sj,c,y]=k.split('|');if(sj===slug(f.s)&&(!f.c||+c===f.c)&&(!f.y||+y===f.y))n+=SLOTS[k]}return n}
 function tile(name,n,h,big,w){
-  if(!n&&w)return '<button type="button" class="tile wait" disabled><span class="nm">'+esc(name)+'</span><span class="st">Uploaded – answers coming</span></button>';
+  if(!n&&w)return '<button type="button" class="tile wait" disabled><span class="nm">'+esc(name)+'</span><span class="st">Uploaded – answers being added</span></button>';
   return '<button type="button" class="tile'+(n?' has':'')+'" '+(n?'data-h="'+h+'"':'disabled')+'><span class="nm">'+esc(name)+'</span><span class="st">'+(n?plural(n,'booklet')+' ready':'No booklet yet')+'</span></button>';
 }
 function renderPick(st){
@@ -286,7 +293,22 @@ async function renderLessons(st){
 }
 $('#pick').addEventListener('click',e=>{const b=e.target.closest('[data-h]');if(b)go(b.dataset.h||'#')});
 
+let PDFJS=null;
+async function loadPdfBook(bk){
+  const st=await api('/api/uploads?file='+encodeURIComponent(bk.pdf.replace(/\.pdf$/,'.answers.json')));
+  if(!PDFJS){PDFJS=await import('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.4.168/pdf.min.mjs');PDFJS.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.4.168/pdf.worker.min.mjs'}
+  const r=await fetch('/api/uploads?file='+encodeURIComponent(bk.pdf),{headers:{Authorization:'Bearer '+TOKEN}});if(!r.ok)throw new Error('pdf');
+  const doc=await PDFJS.getDocument({data:new Uint8Array(await r.arrayBuffer())}).promise;
+  const lessons=(st.lessons||[]).filter(l=>l.page>=1&&l.page<=st.total).sort((a,b)=>a.page-b.page);
+  const nice=(t)=>esc(t).replace(/\n/g,'<br>');
+  const answers={};
+  for(const k in st.pages){const list=st.pages[k]||[];if(list.length)answers[k]=[{h:'Answers',note:'',qs:list.map(x=>[esc(x.q),nice(x.a)])}]}
+  B={title:st.title||(bk.subject+' · Year '+bk.year+' · Cycle '+bk.cycle),topic:'Draft answers added automatically – check with the subject teacher',pages:st.total,
+     lessons:lessons.length?[{n:'',t:'Front of booklet',page:1}].concat(lessons):[{n:'1',t:'Whole booklet',page:1}],answers,overlay:st.pages,pdf:doc,auto:true};
+  BK=bk;
+}
 function loadBook(bk){
+  if(bk.pdf)return BK===bk&&B?Promise.resolve():loadPdfBook(bk);
   return new Promise((res,rej)=>{
     if(BK===bk&&B)return res();
     const sc=document.createElement('script');sc.src=bk.dir+'data.js';
@@ -294,14 +316,32 @@ function loadBook(bk){
   });
 }
 const src=(n,h=hid)=>BK.dir+(h?'clean/c-':'ans/a-')+String(n).padStart(2,'0')+'.jpg';
+let drawSeq=0;
+async function drawPdf(n){
+  const my=++drawSeq;$('#img').hidden=true;const cv=$('#cv'),ov=$('#ov');cv.hidden=false;ov.hidden=false;
+  const pg=await B.pdf.getPage(n);if(my!==drawSeq)return;
+  const vp1=pg.getViewport({scale:1});$('#page').style.aspectRatio=vp1.width+'/'+vp1.height;
+  const scale=Math.min(3,(Math.max(800,$('#page').clientWidth)*(window.devicePixelRatio||1))/vp1.width);
+  const vp=pg.getViewport({scale});cv.width=Math.round(vp.width);cv.height=Math.round(vp.height);
+  await pg.render({canvasContext:cv.getContext('2d'),viewport:vp}).promise;if(my!==drawSeq)return;
+  ov.innerHTML=(B.overlay[n]||[]).filter(x=>x.box&&x.kind!=='panel').map((x,i)=>{const [a,b,c,d]=x.box;const pos='left:'+(a*100)+'%;top:'+(b*100)+'%;width:'+((c-a)*100)+'%;height:'+((d-b)*100)+'%';
+    return x.kind==='circle'?'<div class="c" style="'+pos+';margin:-0.6% -1.2%;padding:0.6% 1.2%"></div>':'<div class="w" data-i="'+i+'" style="'+pos+'">'+esc(x.a)+'</div>'}).join('');
+  fitWriting();
+}
+function fitWriting(){
+  const W=$('#ov').clientWidth;if(!W)return;
+  document.querySelectorAll('#ov .w').forEach(el=>{let px=Math.max(9,W*0.03);el.style.fontSize=px+'px';
+    while((el.scrollHeight>el.clientHeight+1||el.scrollWidth>el.clientWidth+1)&&px>Math.max(7,W*0.011)){px-=0.5;el.style.fontSize=px+'px'}});
+}
+try{new ResizeObserver(()=>fitWriting()).observe(document.getElementById('page'))}catch(e){}
 function lessonAt(n){let cur=null;for(const l of B.lessons)if(l.n&&l.page<=n)cur=l;return cur}
 function show(n){
   const T=B.pages;p=Math.min(T,Math.max(1,n));
-  $('#img').src=src(p);$('#img').alt='Booklet page '+p;$('#pnum').value=p;$('.pcur').textContent='Page '+p+' of '+T;document.querySelectorAll('.prevb').forEach(b=>b.disabled=p<=1);document.querySelectorAll('.nextb').forEach(b=>b.disabled=p>=T);
+  if(BK.pdf)drawPdf(p);else{$('#img').hidden=false;$('#cv').hidden=true;$('#ov').hidden=true;$('#page').style.aspectRatio='';$('#img').src=src(p);$('#img').alt='Booklet page '+p}$('#pnum').value=p;$('.pcur').textContent='Page '+p+' of '+T;document.querySelectorAll('.prevb').forEach(b=>b.disabled=p<=1);document.querySelectorAll('.nextb').forEach(b=>b.disabled=p>=T);
   const l=lessonAt(p);
   const opt=B.lessons.slice().reverse().find(x=>x.page<=p);$('#jump').value=String(opt?opt.page:1);
   const items=B.answers[p]||[];
-  let h='<h1>Page '+p+'</h1><div class="sub">'+esc(B.title)+(l?' · '+(l.cover?'':'Lesson '+l.n+': ')+l.t:'')+'</div>';
+  let h='<h1>Page '+p+'</h1><div class="sub">'+esc(B.title)+(l&&l.n?' · '+(l.cover?'':'Lesson '+esc(l.n)+': ')+esc(l.t):'')+'</div>'+(B.auto?'<div class="draft">Draft answers added automatically – check with the subject teacher</div>':'');
   if(l&&l.page===p){h+='<div class="plan"><b>Your 100-minute plan</b>'+(l.cover?PLANC:PLAN).map(r=>'<div><span>'+r[0]+' min</span><span>'+r[1]+'</span></div>').join('')+'</div>'}
   const notes=items.filter(s=>!s.qs.length),typed=items.filter(s=>s.qs.length);
   for(const s of notes)h+='<h2>'+s.h+'</h2><p class="note">'+s.note+'</p>';
@@ -310,7 +350,7 @@ function show(n){
   $('#sheet').innerHTML=h;$('#sheet').scrollTop=0;
   const want=hashFor(BK.subject,BK.cycle,BK.year,p);
   if(location.hash!==want)history.replaceState(null,'',want);
-  [p+1,p-1].forEach(k=>{if(k>=1&&k<=T){const i=new Image();i.src=src(k)}});
+  if(!BK.pdf)[p+1,p-1].forEach(k=>{if(k>=1&&k<=T){const i=new Image();i.src=src(k)}});
 }
 async function openBook(st){
   const bk=books(st)[0];
@@ -322,7 +362,7 @@ async function openBook(st){
   show(st.p||1);window.scrollTo(0,0);
 }
 const api=(path,opt={})=>fetch(path,{...opt,headers:{'Content-Type':'application/json',Authorization:'Bearer '+TOKEN,...(opt.headers||{})}}).then(async r=>{const j=await r.json().catch(()=>({}));if(r.status===401){signOut();throw new Error('Please sign in again.')}if(!r.ok)throw new Error(j.error||('Error '+r.status));return j});
-async function loadSlots(){try{const j=await api('/api/uploads');SLOTS=j.slots||{};if(j.role==='admin'){SLOTS={};for(const i of j.items)SLOTS[i.subject+'|'+i.cycle+'|'+i.year]=(SLOTS[i.subject+'|'+i.cycle+'|'+i.year]||0)+1}}catch(e){SLOTS={}}}
+async function loadSlots(){try{const j=await api('/api/uploads');ITEMS=j.items||[];SLOTS={};for(const i of ITEMS){if(i.status==='ready')continue;const k=i.subject+'|'+i.cycle+'|'+i.year;SLOTS[k]=(SLOTS[k]||0)+1}}catch(e){ITEMS=[];SLOTS={}}}
 const opts=(arr,lab)=>'<option value="">Choose…</option>'+arr.map(v=>'<option value="'+esc(v)+'">'+esc(lab?lab(v):v)+'</option>').join('');
 const fslug=t=>String(t).normalize('NFKD').replace(/[^\w.-]+/g,'-').replace(/_+/g,'-').replace(/-+/g,'-').replace(/^-|-$/g,'').slice(0,80)||'booklet';
 function renderUpload(){
@@ -350,8 +390,12 @@ function renderUpload(){
       const {uploadPresigned:upload}=await import('./vendor/blob-client.js');
       const go=access=>upload(path,file,{access,handleUploadUrl:'/api/upload',clientPayload:JSON.stringify({token:TOKEN}),contentType:'application/pdf',onUploadProgress:p=>{$('#uBar i').style.width=p.percentage+'%'}});
       try{await go('private')}catch(err){if(/access|public|private/i.test(String(err&&err.message)))await go('public');else throw err}
-      m.className='msg ok';m.textContent='Uploaded – thank you. '+S+', Cycle '+C+', Year '+Y+' now shows “Uploaded – answers coming”.';
-      $('#upForm').reset();pick();$('#uBar i').style.width='0';$('#uBar').hidden=true;await loadSlots();
+      $('#upForm').reset();pick();$('#uBar i').style.width='0';await loadSlots();
+      m.className='msg ok';m.textContent='Uploaded. Now adding answers – keep this page open…';
+      const ok=await addAnswers(path,(d,t)=>{$('#uBar i').style.width=Math.round(100*d/t)+'%';m.textContent='Uploaded. Adding answers: '+d+' of '+t+' pages done – keep this page open…'});
+      $('#uBar').hidden=true;await loadSlots();
+      if(ok){m.className='msg ok';m.textContent='Done – '+S+', Cycle '+C+', Year '+Y+' is now live on the hub with answers added.'}
+      else{m.className='msg bad';m.textContent='The booklet is uploaded, but the answers stopped part-way ('+(window.__answerErr||'unknown error')+'). An admin can finish them from the Uploads page.'}
     }catch(err){
       let why=(err&&err.message||String(err));
       try{const h=await fetch('/api/health').then(r=>r.json());
@@ -362,17 +406,25 @@ function renderUpload(){
     $('#uGo').disabled=false;
   });
 }
+async function addAnswers(pathname,progress){
+  for(let tries=0;tries<400;){
+    try{const j=await api('/api/answer',{method:'POST',body:JSON.stringify({pathname})});progress(j.done,j.total);if(j.status==='done')return true;tries=0}
+    catch(e){window.__answerErr=e.message;if(++tries>=3)return false;await new Promise(r=>setTimeout(r,4000))}
+  }
+  return false;
+}
 async function renderAdmin(){
   $('#app').classList.add('picking');document.title='Uploads – Cover Lesson Hub';
-  $('#pick').innerHTML='<nav class="crumbs"><button type="button" data-h="">Subjects</button><span>›</span><b>Uploads</b></nav><div class="step">Admin</div><h2>Uploaded booklets</h2><p class="lead">Download a booklet to get its answers added. Delete it once it’s live on the hub.</p><div id="ulist" class="scroll"><p class="lead">Loading…</p></div>';
+  $('#pick').innerHTML='<nav class="crumbs"><button type="button" data-h="">Subjects</button><span>›</span><b>Uploads</b></nav><div class="step">Admin</div><h2>Uploaded booklets</h2><p class="lead">Answers are added automatically after each upload. If that stopped part-way, press Finish answers. Deleting an upload removes it from the hub.</p><div id="ulist" class="scroll"><p class="lead">Loading…</p></div>';
   window.scrollTo(0,0);
   try{
     const j=await api('/api/uploads');const items=j.items||[];
-    $('#ulist').innerHTML=items.length?'<table class="ulist stack"><thead><tr><th>Subject</th><th>Cycle</th><th>Year</th><th>File</th><th>From</th><th>Uploaded</th><th></th></tr></thead><tbody>'+items.map(i=>'<tr><td>'+esc(subjBySlug[i.subject]||i.subject)+'</td><td>'+i.cycle+'</td><td>'+i.year+'</td><td>'+esc(i.file)+'<br><span class="note">'+(i.size/1048576).toFixed(1)+' MB</span></td><td>'+esc(i.uploader)+'</td><td>'+new Date(i.uploadedAt).toLocaleString('en-GB',{dateStyle:'medium',timeStyle:'short'})+'</td><td><button class="btn" type="button" data-dl="'+esc(i.pathname)+'">Download</button> <button class="btn" type="button" data-del="'+esc(i.pathname)+'">Delete</button></td></tr>').join('')+'</tbody></table>':'<p class="lead">No uploads yet.</p>';
+    $('#ulist').innerHTML=items.length?'<table class="ulist stack"><thead><tr><th>Subject</th><th>Cycle</th><th>Year</th><th>File</th><th>From</th><th>Uploaded</th><th>Status</th><th></th></tr></thead><tbody>'+items.map(i=>'<tr><td>'+esc(subjBySlug[i.subject]||i.subject)+'</td><td>'+i.cycle+'</td><td>'+i.year+'</td><td>'+esc(i.file)+'<br><span class="note">'+(i.size/1048576).toFixed(1)+' MB</span></td><td>'+esc(i.uploader)+'</td><td>'+new Date(i.uploadedAt).toLocaleString('en-GB',{dateStyle:'medium',timeStyle:'short'})+'</td><td>'+({ready:'Live with answers',working:'Answers part-done',waiting:'No answers yet'}[i.status]||'')+'</td><td>'+(i.status!=='ready'?'<button class="btn primary" type="button" data-ans="'+esc(i.pathname)+'">'+(i.status==='working'?'Finish answers':'Add answers')+'</button> ':'')+'<button class="btn" type="button" data-dl="'+esc(i.pathname)+'">Download</button> <button class="btn" type="button" data-del="'+esc(i.pathname)+'">Delete</button></td></tr>').join('')+'</tbody></table>':'<p class="lead">No uploads yet.</p>';
   }catch(e){$('#ulist').innerHTML='<p class="msg bad">'+esc(e.message)+'</p>'}
 }
 $('#pick').addEventListener('click',async e=>{
-  const dl=e.target.closest('[data-dl]'),dz=e.target.closest('[data-del]');
+  const dl=e.target.closest('[data-dl]'),dz=e.target.closest('[data-del]'),da=e.target.closest('[data-ans]');
+  if(da){da.disabled=true;const ok=await addAnswers(da.dataset.ans,(d,t)=>{da.textContent=d+' / '+t+' pages'});da.textContent=ok?'Done':'Stopped – try again';await loadSlots();if(ok)renderAdmin();else da.disabled=false;return}
   if(dl){dl.disabled=true;try{const r=await fetch('/api/uploads?download='+encodeURIComponent(dl.dataset.dl),{headers:{Authorization:'Bearer '+TOKEN}});if(!r.ok)throw new Error('Download failed');const b=await r.blob();const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=dl.dataset.dl.split('/').pop();document.body.appendChild(a);a.click();a.remove()}catch(err){dl.textContent='Failed'}dl.disabled=false}
   if(dz){if(dz.dataset.sure!=='1'){dz.dataset.sure='1';dz.textContent='Sure?';return}dz.disabled=true;try{await api('/api/uploads',{method:'DELETE',body:JSON.stringify({pathname:dz.dataset.del})});await loadSlots();renderAdmin()}catch(err){dz.textContent='Failed'}}
 });
