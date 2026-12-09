@@ -352,7 +352,13 @@ function renderUpload(){
       try{await go('private')}catch(err){if(/access|public|private/i.test(String(err&&err.message)))await go('public');else throw err}
       m.className='msg ok';m.textContent='Uploaded – thank you. '+S+', Cycle '+C+', Year '+Y+' now shows “Uploaded – answers coming”.';
       $('#upForm').reset();pick();$('#uBar i').style.width='0';$('#uBar').hidden=true;await loadSlots();
-    }catch(err){m.className='msg bad';m.textContent='Upload failed: '+(err&&err.message||err)}
+    }catch(err){
+      let why=(err&&err.message||String(err));
+      try{const h=await fetch('/api/health').then(r=>r.json());
+        if(!h.blobStore)why='the Blob store isn’t connected to this Vercel project (or the site hasn’t been redeployed since connecting it).';
+        else if(/client token/i.test(why)){const t=await fetch('/api/upload',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({type:'blob.generate-client-token',payload:{pathname:path,clientPayload:JSON.stringify({token:TOKEN}),multipart:false}})});const j=await t.json().catch(()=>({}));if(j.error)why=j.error}
+      }catch(e2){}
+      m.className='msg bad';m.textContent='Upload failed: '+why}
     $('#uGo').disabled=false;
   });
 }
