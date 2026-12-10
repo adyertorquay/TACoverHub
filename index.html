@@ -212,6 +212,9 @@ const CATALOG=[
 ];
 const SUBJECTS=['Art','Business','Computer Science','Design & Technology','Drama','English','Food & Nutrition','French','Geography','Health & Social Care','History','Maths','Media Studies','Music','PE','Psychology','RE','Science','Sociology','Spanish'];
 const CYCLES=[1,2,3,4],YEARS=[7,8,9,10,11,12,13];
+/* Year groups that study each subject; subjects not listed show every year. */
+const SUBJECT_YEARS={'Business':[9,10,11]};
+const yearsFor=s=>SUBJECT_YEARS[s]||YEARS;
 const PLAN=[['0–10','Do Now in silence, then go through the answers; students mark /5 and write an EBI.'],['10–15','Calculation practice – show the working on the board.'],['15–35','Teacher Exposition: read the information pages together, picking students to read.'],['35–60','Deliberate Practice: I do / we do / you do tasks, checking with the red answers.'],['60–75','Check for Understanding questions; go through the circled answers.'],['75–95','Exam practice in silence, then read the model answer; students improve theirs in a different colour.'],['95–100','Pack away. Leave a note on who was absent and where the class got to.']];
 const PLANC=[['0–10','Do Now in silence, then go through the answers.'],['10–20','Calculation practice – show the working on the board.'],['20–50','Read the information; re-read three points at a time and write them from memory on the retrieval page.'],['50–75','Case study questions.'],['75–95','Key-term questions and the exam question.'],['95–100','Pack away and leave a note for the class teacher.']];
 const $=s=>document.querySelector(s);
@@ -253,7 +256,7 @@ function renderPick(st){
       CYCLES.map(c=>tile('Cycle '+c,books({s:st.s,c}).length,hashFor(st.s,c))).join('')+'</div>';
   }else{
     h=crumbs(st)+'<div class="step">Step 3 of 4</div><h2>'+esc(st.s)+', Cycle '+st.c+': which year group?</h2><p class="lead">Pick the year group on your cover slip.</p><div class="grid big">'+
-      YEARS.map(y=>tile('Year '+y,books({s:st.s,c:st.c,y}).length,hashFor(st.s,st.c,y))).join('')+'</div>';
+      yearsFor(st.s).map(y=>tile('Year '+y,books({s:st.s,c:st.c,y}).length,hashFor(st.s,st.c,y))).join('')+'</div>';
   }
   $('#pick').innerHTML=h;window.scrollTo(0,0);
 }
