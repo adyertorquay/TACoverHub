@@ -95,7 +95,7 @@ button,input,select{font:inherit;color:inherit}
     <div class="brand"><img class="logo" src="ta-logo.png" alt="Torquay Academy"><div><h1>Cover Lesson Hub</h1><div class="tagline">every second counts</div></div></div>
     <span class="vctl"><button class="btn" id="change" type="button">Change lesson</button>
     <select id="jump" aria-label="Go to lesson"></select>
-    <button class="btn primary" id="hide" type="button">Hide answers</button></span>
+    <button class="btn primary on" id="hide" type="button">Show answers</button></span>
     <span class="who" id="who"></span>
     <button class="btn themebtn" type="button" aria-label="Switch light or dark mode"></button>
     <button class="btn" id="out" type="button">Sign out</button>
@@ -223,7 +223,8 @@ const slug=t=>t.toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/g,'-').rep
 const subjBySlug=Object.fromEntries(SUBJECTS.map(n=>[slug(n),n]));
 const books=f=>CATALOG.filter(b=>(!f.s||b.subject===f.s)&&(!f.c||b.cycle===f.c)&&(!f.y||b.year===f.y));
 const plural=(n,w)=>n+' '+w+(n===1?'':'s');
-let user='',B=null,BK=null,p=1,hid=false;
+let user='',B=null,BK=null,p=1,hid=true;
+document.body.classList.add('hidden');
 try{user=localStorage.getItem('chUser')||'';TOKEN=localStorage.getItem('chToken')||''}catch(e){}
 if(!TOKEN)user='';
 
